@@ -5,12 +5,13 @@
 ### Highlights
 
 - **Two-Pane Picker & Instant Apply**: Browse providers on the left, search models by name or ID in the middle, and apply model or effort changes immediately—switching providers in the rail only previews until you click a model.
+- **Provider-First Live Pricing & Price Editor**: Shows per-1M-token rates (`In` / `Hit` / `Out`) under each model—with DeepSeek weekday peak/off-peak tiers on two lines—resolved in order of custom per-provider override, provider quote, official model reference, and built-in fallback. Header buttons provide instant **CNY / USD** currency conversion, **ZH / EN** switching, and an inline **Price Editor**.
 - **Particle-Glow 5-Stop Reasoning Slider**: Smoothly animated particle track across `Low / Medium / High / Max / Ultra` with real-time stop-color transitions while dragging and snap-back to supported efforts; extra declared options such as `Off` appear separately.
 - **Stacked Token & Cost Chart (Top Right)**:
   - Smooth segmented switches for **Today / 7D / 30D** and **Token / Cost**;
   - Left Y-axis, horizontal gridlines, and bottom X-axis with 3-part stacked bars (**Input (miss)**, **Input (cached)**, **Output**);
   - Interactive hover card showing exact period totals, 3-part breakdown, and complementary cost/token readout.
-- **Live Quota & Balance Tracking (Bottom Right)**: Displays 5h / weekly / monthly quota bars, reset countdowns, credits, and normal/bonus balances with background prefetching and caching for instant switching.
+- **Live Quota, Reset Time & Theme Parity (Bottom Right)**: Displays 5h / weekly / monthly quota bars, next reset timestamps inline with quota labels, credits, and normal/bonus balances with background prefetching and caching, fully aligned with DSH light and dark theme tokens.
 
 ### 30-Day Cost & Balance View
 
