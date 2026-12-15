@@ -1,50 +1,95 @@
-# 模型星枢 · Model Hub (`dsh-model-hub`)
+<div align="center">
+  <img src="icon.svg" alt="模型星枢 · Model Hub" width="80" height="80">
 
-> **Stellar Model Hub** — 为 [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness) 打造的聚合模型选择器插件：将多渠道供应商切换、即时搜索、五档粒子流光推理强度滑条、用量与费用趋势柱状图，以及多平台实时配额余额整合在同一浮窗中。
+# dsh-model-hub
 
-![模型星枢 · Model Hub 实机效果图（供应商与模型选择、流光粒子滑条、7天用量柱状图与悬停明细、配额余额）](docs/preview.png)
+**模型星枢 · Stellar Model Hub**
 
-![模型星枢 30 天费用统计与多币种余额实机效果图](docs/preview-cost.png)
+<strong>在 DSH 输入框浮窗中一站式切换模型与供应商，看清用量费用与实时配额。</strong><br>
+为 <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness (DSH)</a> 打造的零依赖、无构建步骤聚合模型选择器插件。
+
+<p>
+  <a href="#-安装"><img src="https://img.shields.io/badge/DSH-Desktop%20%2F%20Web-2563eb?style=flat-square" alt="DSH Desktop / Web"></a>
+  <a href="https://github.com/gqjason/dsh-model-hub/releases"><img src="https://img.shields.io/badge/version-v1.0.0-64748b?style=flat-square" alt="version v1.0.0"></a>
+  <a href="https://github.com/gqjason/dsh-model-hub/stargazers"><img src="https://img.shields.io/github/stars/gqjason/dsh-model-hub?style=flat-square&logo=github&color=f59e0b" alt="GitHub stars"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-22c55e?style=flat-square" alt="MIT License"></a>
+  <img src="https://img.shields.io/badge/node-%3E%3D22-339933?style=flat-square" alt="Node >= 22">
+  <img src="https://img.shields.io/badge/dependencies-zero-4b6fff?style=flat-square" alt="Zero Dependencies">
+</p>
+
+<p>
+  <a href="docs/DETAIL.zh.md">中文说明</a> ·
+  <a href="docs/DETAIL.md">English</a> ·
+  <a href="#-核心特性">核心特性</a> ·
+  <a href="#-安装">安装</a> ·
+  <a href="#-已适配的数据源">适配渠道</a> ·
+  <a href="#-本地验证">本地验证</a> ·
+  <a href="https://github.com/gqjason/dsh-model-hub/issues">反馈问题</a>
+</p>
+
+</div>
 
 ---
 
-## 核心特性
+<p align="center">
+  <a href="docs/preview.png"><img src="docs/preview.png" alt="模型星枢 · Model Hub 实机效果图（供应商与模型选择、流光粒子滑条、7天用量柱状图与悬停明细、配额余额）" width="820"></a>
+  <br>
+  <sub>三栏聚合模型选择器：左侧供应商通道、中间模型搜索与五档粒子流光推理滑条、右侧 7 天堆叠 Token 柱状图与悬停明细及实时配额。</sub>
+</p>
 
-- **供应商 + 模型双栏联动**：左栏按渠道展示各模型供应商（带当前生效标记与模型数量），中栏支持按名称或 ID 实时搜索；浏览不同供应商时仅预览，点击模型或调节推理强度后立即生效。
-- **五档粒子流光推理滑条**：在 `Low / Medium / High / Max / Ultra` 五档轨道上融入流动星点粒子特效；拖动经过任意档位时滑块与轨道同步过渡变色，松手精准吸附到当前模型支持的最近档位；额外声明档位（如 `Off`、`XHigh`）以彩色胶囊独立展示。
-- **用量与费用趋势柱状图（右上）**：
-  - 支持 **今天 / 7天 / 30天** 与 **Token / 费用** 两组平滑左右切换按钮；
-  - 柱状图配有左侧 Y 轴刻度、水平参考线与底部时间轴，按 **输入（缓存未命中）/ 输入（缓存命中）/ 输出** 分层堆叠；
-  - 鼠标悬停柱子即时弹出明细卡片，展示该时段的总量、三段构成及对应费用/Token。
-- **多平台配额与余额（右下）**：同屏显示 `5 小时额度`、`每周额度`、`每月额度` 进度条、重置时间、积分与多币种余额；支持后台预热、并发请求与多级缓存，切换供应商秒级呈现。
-- **无损恢复**：在插件管理中停用本插件后，将自动恢复 DSH 原生模型选择器及其它扩展功能。
+<p align="center">
+  <a href="docs/preview-cost.png"><img src="docs/preview-cost.png" alt="模型星枢 30 天费用统计与多币种余额实机效果图" width="820"></a>
+  <br>
+  <sub>30 天费用柱状图切换视图、DeepSeek 官方余额与赠金显示及独立彩色推理档位胶囊。</sub>
+</p>
 
-## 已预适配的数据源
+---
 
-- **内置 / 官方账号**：DeepSeek、OpenAI Codex（ChatGPT 订阅）、OpenCode Go、Google Antigravity（Gemini）、WorkBuddy、Anthropic、Kimi Coding、Moonshot、MiniMax、智谱 Z.AI、Qwen Token Plan、硅基流动（SiliconFlow）、StepFun、OpenRouter、xAI、GitHub Copilot、TokenDance、CommandCode、Channel Pack。
-- **自定义与中转站**：按 `baseURL` 自动识别官方站点，并支持 Sub2API / New API / One API / VoAPI 等中转站额度自动探测；当与计费/统计插件（如 `dsh-ui-usage-billing`、`dsh-usage-stats`）共存时，自动复用其实时汇率、目录价表与聚合额度作为兜底。
+## ✨ 核心特性
 
-## 安装与使用
+| 模块 | 能力说明 |
+| --- | --- |
+| **供应商 + 模型双栏联动** | 左栏按通道展示各模型供应商（带当前生效标记与模型数量），中栏支持按名称或 ID 实时搜索；浏览其他供应商时仅预览，点击模型或调节推理强度后立即生效。 |
+| **五档粒子流光推理滑条** | 在 `Low / Medium / High / Max / Ultra` 五档轨道上融入流动星点粒子特效；拖动经过任意档位时滑块与轨道同步过渡变色，松手精准吸附到当前模型支持的最近档位；额外档位（如 `Off`、`XHigh`）独立展示。 |
+| **用量与费用趋势柱状图** | 右上角提供 **今天 / 7天 / 30天** 与 **Token / 费用** 两组平滑左右切换控件；配有左侧 Y 轴刻度、水平参考线与底部时间轴，按 **输入（未命中）/ 输入（缓存命中）/ 输出** 分层堆叠，鼠标悬停即显明细卡片。 |
+| **多平台配额与余额** | 右下方同屏显示 `5 小时额度`、`每周额度`、`每月额度` 进度条、重置倒计时、积分与多币种余额；支持后台预热、并发请求与多级缓存，切换供应商秒级呈现。 |
+| **零依赖 & 无损恢复** | 纯 ESM 单包挂载，无构建步骤、零第三方运行时依赖；停用插件后自动无损恢复 DSH 原生模型选择器及其它扩展。 |
 
-### 方式一：通过 Git 仓库安装（DSH Profile）
+---
 
-在你的 DSH Profile 目录（例如 `~/.dsh/profiles/desktop/package.json`）的 `dependencies` 中添加：
+## 📦 安装
 
-```json
-{
-  "dependencies": {
-    "dsh-model-hub": "git+https://github.com/gqjason/dsh-model-hub.git"
-  }
-}
+本插件已按标准 DSH 插件规范打包（含 `cordis.patch.yml`、`locale/*.json` 与完整 `exports` 声明），无需任何本地构建步骤。
+
+### 方式一：DSH Desktop 图形界面安装（推荐）
+
+1. 在 DSH Desktop 主界面左侧栏进入 **插件 → 添加插件**；
+2. 在 **包名或地址** 输入框中粘贴以下安装源并点击 **安装**：
+   ```text
+   github:gqjason/dsh-model-hub
+   ```
+   *(若已发布至 GitHub Releases 或自建 npm 包，也可直接填入对应的 `.tgz` 下载链接或 npm 包名)*
+3. 安装完成后点击 **启用**，按提示刷新页面（`Ctrl + R`）即可在聊天输入框上方看到新的模型选择器。
+
+### 方式二：通过插件市场（`dsh-market`）安装
+
+- 若你已安装社区插件市场 [`dshmarket`](https://github.com/dsh-market/dsh-market)，本仓库已符合 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 清单规范；收录上架后，直接在 **插件 → 插件市场** 搜索 **`模型星枢`** 或 **`dsh-model-hub`** 即可一键安装与检查更新。
+
+### 方式三：命令行安装（`dsh web` / 指定 Profile）
+
+```bash
+dsh plugin --profile web add github:gqjason/dsh-model-hub
 ```
 
-### 方式二：本地源码链接（开发调试）
+> ⚠️ **DSH Desktop 用户提示**：如果在安装了 DSH Desktop 的机器上执行 `dsh plugin --profile web add ...`，插件会装进 `profiles/web` 而不会出现在桌面端中。桌面端请优先使用界面上的 **插件 → 添加插件**（或将 `--profile` 替换为桌面端实际的 profile 名称）。
+
+### 方式四：本地源码链接（开发调试）
 
 ```bash
 git clone https://github.com/gqjason/dsh-model-hub.git
 ```
 
-在 DSH Profile `package.json` 中使用 `link:` 引用本地目录，并在 `dsh.profile.bundles` 中加入 `"dsh-model-hub"`：
+在 DSH Profile 的 `package.json` 中以 `link:` 引用本地目录，并将 `"dsh-model-hub"` 加入 `dsh.profile.bundles`：
 
 ```json
 {
@@ -54,7 +99,22 @@ git clone https://github.com/gqjason/dsh-model-hub.git
 }
 ```
 
-## 目录结构
+### 卸载与恢复
+
+- 在 **插件** 页面关闭或卸载 `dsh-model-hub` 后，DSH 会自动恢复原有的模型选择器及相关扩展插件，不会修改会话记录或模型配置。
+
+---
+
+## 🔌 已适配的数据源
+
+| 类别 | 支持渠道 |
+| --- | --- |
+| **内置 / 官方账号** | DeepSeek、OpenAI Codex（ChatGPT 订阅）、OpenCode Go、Google Antigravity（Gemini）、WorkBuddy、Anthropic、Kimi Coding、Moonshot、MiniMax、智谱 Z.AI、Qwen Token Plan、硅基流动（SiliconFlow）、StepFun、OpenRouter、xAI、GitHub Copilot、TokenDance、CommandCode、Channel Pack |
+| **自定义与中转站** | 按 `baseURL` 自动识别官方站点，并自动探测 Sub2API / New API / One API / VoAPI 等中转站额度；与计费/统计插件（`dsh-ui-usage-billing`、`dsh-usage-stats`）共存时，自动复用其实时汇率、目录价表与聚合额度作为兜底 |
+
+---
+
+## 📁 目录结构
 
 ```text
 dsh-model-hub/
@@ -82,7 +142,9 @@ dsh-model-hub/
     └── verify.mjs         # 清单、语言包、文档与语法完整性校验
 ```
 
-## 本地验证
+---
+
+## 🧪 本地验证
 
 需要 Node.js >= 22：
 
@@ -92,11 +154,9 @@ node client/client.test.mjs
 node scripts/verify.mjs
 ```
 
-## 详细文档
+---
 
-- [中文说明](docs/DETAIL.zh.md)
-- [English Documentation](docs/DETAIL.md)
+## 📄 文档与许可
 
-## License
-
-[MIT](LICENSE)
+- 详细功能说明：[中文文档](docs/DETAIL.zh.md) · [English Documentation](docs/DETAIL.md)
+- 开源协议：[MIT License](LICENSE)

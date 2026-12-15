@@ -66,12 +66,22 @@ try {
   const manifest = JSON.parse(text('package.json'))
   assert.equal(manifest.name, pkg)
   assert.equal(manifest.version, '1.0.0')
-  assert.equal(manifest.private, true)
+  assert.equal(manifest.private, undefined)
   assert.equal(manifest.type, 'module')
+  assert.equal(manifest.main, './index.js')
+  assert.equal(manifest.icon, './icon.svg')
   assert.equal(manifest.license, 'MIT')
   assert.equal(typeof manifest.description, 'string')
   assert(manifest.description.trim().length > 0, 'Empty package.json description')
-  assert.deepEqual(manifest.exports, { '.': './index.js', './client': './client.js', './locale/*.json': './locale/*.json', './icon': './icon.svg' })
+  assert.deepEqual(manifest.exports, {
+    '.': './index.js',
+    './client': './client.js',
+    './cordis.patch.yml': './cordis.patch.yml',
+    './package.json': './package.json',
+    './locale/*.json': './locale/*.json',
+    './icon': './icon.svg',
+    './icon.svg': './icon.svg',
+  })
   assert.deepEqual(manifest.files, files)
   assert.deepEqual(manifest.dsh, {
     bundle: { patch: './cordis.patch.yml' },

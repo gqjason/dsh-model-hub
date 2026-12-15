@@ -2,14 +2,16 @@
   "name": "dsh-model-hub",
   "version": "1.0.0",
   "description": "Stellar Model Hub for DeepSeek Harness — unified provider & model picker with a 5-stop particle reasoning slider, stacked 24h/7d/30d token & cost chart, and live multi-provider quota tracking.",
-  "private": true,
   "type": "module",
+  "main": "./index.js",
+  "icon": "./icon.svg",
   "license": "MIT",
   "author": "gqjason",
   "keywords": [
     "dsh-plugin",
     "dsh",
     "deepseek-harness",
+    "deepseek",
     "model-picker",
     "reasoning-effort",
     "quota",
@@ -23,11 +25,21 @@
   "bugs": {
     "url": "https://github.com/gqjason/dsh-model-hub/issues"
   },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "engines": {
+    "node": ">=22"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./icon": "./icon.svg",
+    "./icon.svg": "./icon.svg"
   },
   "files": ["index.js", "host", "client.js", "client", "cordis.patch.yml", "locale/*.json", "docs", "icon.svg", "scripts", "README.md", "LICENSE"],
   "dsh": {
