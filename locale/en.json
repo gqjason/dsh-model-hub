@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Stellar Model Hub",
+    "description": "Switch providers and models in a unified popover above the composer—model and reasoning effort changes take effect immediately. Click outside to close. Features a 5-stop particle-glow effort slider, a live Today / 7D / 30D stacked Token & Cost chart with hover breakdown, and multi-provider quotas. Disable to restore the original picker.",
+    "detail": "docs/DETAIL.md"
+  }
+}
