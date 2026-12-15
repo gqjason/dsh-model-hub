@@ -1,6 +1,6 @@
 {
   "name": "dsh-model-hub",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Stellar Model Hub for DeepSeek Harness — unified provider & model picker with a 5-stop particle reasoning slider, stacked 24h/7d/30d token & cost chart, and live multi-provider quota tracking.",
   "type": "module",
   "main": "./index.js",

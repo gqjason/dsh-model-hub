@@ -10,7 +10,7 @@
 
 <p>
   <a href="#-安装"><img src="https://img.shields.io/badge/DSH-Desktop%20%2F%20Web-2563eb?style=flat-square" alt="DSH Desktop / Web"></a>
-  <a href="https://github.com/gqjason/dsh-model-hub/releases"><img src="https://img.shields.io/badge/version-v1.0.0-64748b?style=flat-square" alt="version v1.0.0"></a>
+  <a href="https://github.com/gqjason/dsh-model-hub/releases"><img src="https://img.shields.io/badge/version-v1.1.0-64748b?style=flat-square" alt="version v1.1.0"></a>
   <a href="https://github.com/gqjason/dsh-model-hub/stargazers"><img src="https://img.shields.io/github/stars/gqjason/dsh-model-hub?style=flat-square&logo=github&color=f59e0b" alt="GitHub stars"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-22c55e?style=flat-square" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/node-%3E%3D22-339933?style=flat-square" alt="Node >= 22">
@@ -118,15 +118,17 @@ git clone https://github.com/gqjason/dsh-model-hub.git
 
 ```text
 dsh-model-hub/
-├── index.js               # 宿主插件入口，注册配额与用量 RPC
-├── client.js              # 前端槽位组件（三栏浮窗、粒子滑条、图表、配额面板）
+├── index.js               # 宿主插件入口，注册配额、用量与定价 RPC
+├── client.js              # 前端槽位组件（三栏浮窗、粒子滑条、图表、配额面板、价格编辑）
 ├── cordis.patch.yml       # Cordis 插件挂载配置
 ├── icon.svg               # 插件图标
 ├── host/
 │   ├── quota.js           # 配额调度、缓存与中转站通用适配器
 │   ├── official-quotas.js # 各官方供应商配额适配器
+│   ├── pricing.js         # 实时模型定价与汇率抓取（供应商报价优先、官方参考兜底）
 │   ├── usage.js           # 会话日志扫描与 24h / 7d / 30d 用量聚合
-│   └── quota.test.mjs     # 宿主单元测试
+│   ├── pricing.test.mjs   # 定价与汇率单元测试
+│   └── quota.test.mjs     # 宿主配额单元测试
 ├── client/
 │   └── client.test.mjs    # 前端组件与图表单元测试
 ├── locale/
@@ -150,6 +152,7 @@ dsh-model-hub/
 
 ```bash
 node host/quota.test.mjs
+node host/pricing.test.mjs
 node client/client.test.mjs
 node scripts/verify.mjs
 ```

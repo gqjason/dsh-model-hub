@@ -7,12 +7,14 @@ import {
   readQuota,
 } from './host/quota.js'
 import { createUsageReader } from './host/usage.js'
+import { createPricingReader } from './host/pricing.js'
 
 // Native modelSelection, session.modelCatalog and session.selectModel stay in charge
 // of live groups, advertised efforts and UNSUPPORTED_REASONING_EFFORT validation.
 export const inject = ['connection']
 const method = 'dsh-model-hub/quota'
 const usageMethod = 'dsh-model-hub/usage'
+const pricingMethod = 'dsh-model-hub/pricing'
 
 export function apply(ctx) {
   const adapters = new Map()
@@ -83,24 +85,28 @@ export function apply(ctx) {
     },
   }))
 
-  const usageReader = createUsageReader(ctx)
-  ctx.effect(() => ctx.connection.fetch.register({
-    path: `/api/${usageMethod}`,
-    methods: ['POST'],
-    requestBody: 'buffered',
-    async fetch(request) {
-      const mime = request.headers.get('content-type')?.split(';')[0].trim().toLowerCase()
-      if (mime !== 'application/json') return new Response(null, { status: 415 })
-      const body = await request.json().catch(() => null)
-      if (body?.type !== 'client-request' || body.method !== usageMethod ||
-          typeof body.rpcId !== 'string' || !Object.hasOwn(body, 'payload')) {
-        return new Response(null, { status: 400 })
-      }
-      const result = request.signal.aborted ? failure('ABORTED')
-        : await usageReader.read(body.payload, request.signal)
-      return Response.json({ type: 'server-response', rpcId: body.rpcId, result }, {
-        headers: { 'Cache-Control': 'no-store' },
-      })
-    },
-  }))
+  const registerRpc = (rpcMethod, reader) => {
+    ctx.effect(() => ctx.connection.fetch.register({
+      path: `/api/${rpcMethod}`,
+      methods: ['POST'],
+      requestBody: 'buffered',
+      async fetch(request) {
+        const mime = request.headers.get('content-type')?.split(';')[0].trim().toLowerCase()
+        if (mime !== 'application/json') return new Response(null, { status: 415 })
+        const body = await request.json().catch(() => null)
+        if (body?.type !== 'client-request' || body.method !== rpcMethod ||
+            typeof body.rpcId !== 'string' || !Object.hasOwn(body, 'payload')) {
+          return new Response(null, { status: 400 })
+        }
+        const result = request.signal.aborted ? failure('ABORTED')
+          : await reader.read(body.payload, request.signal)
+        return Response.json({ type: 'server-response', rpcId: body.rpcId, result }, {
+          headers: { 'Cache-Control': 'no-store' },
+        })
+      },
+    }))
+  }
+
+  registerRpc(usageMethod, createUsageReader(ctx))
+  registerRpc(pricingMethod, createPricingReader())
 }

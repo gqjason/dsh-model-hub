@@ -96,6 +96,32 @@ window.__ModuleLoader__.load({
         cancel: '取消',
         apply: '应用',
         applying: '应用中…',
+        toggleLangAria: '切换中文 / 英文',
+        toggleCurrencyAria: '切换 CNY / USD 显示币种',
+        editPriceAria: '修改模型价格',
+        priceEditorTitle: '修改模型价格',
+        priceModelLabel: '模型',
+        priceCurrencyLabel: '币种',
+        pricePeakSplitLabel: '峰谷分时',
+        priceInputMiss: '输入(未命中)',
+        priceInputHit: '输入(命中)',
+        priceOutput: '输出',
+        pricePeakBand: '峰时单价（/1M Token）',
+        priceFlatBand: '单价（/1M Token）',
+        priceOffPeakBand: '谷时单价（/1M Token）',
+        priceSourceCustom: '已自定义',
+        priceSourceProvider: '供应商定价',
+        priceSourceCatalog: '默认定价',
+        priceSourceUnset: '未收录',
+        priceSave: '保存',
+        priceReset: '恢复默认',
+        priceInvalidErr: '请输入有效的非负数字。',
+        priceRowMiss: '未命中',
+        priceRowHit: '命中',
+        priceRowOut: '输出',
+        priceRowValley: '谷',
+        priceRowPeak: '峰',
+        pricePerMillion: '/1M Token',
         errWriterHeld: '当前会话正由其他窗口或实例占用，请先关闭其他实例后再试。',
         errUnsupportedEffort: '所选模型不支持该推理强度，请重新选择模型或档位后再应用。',
         errModelUnavailable: '所选模型或推理强度当前不可用，请重新选择后再应用。',
@@ -172,6 +198,32 @@ window.__ModuleLoader__.load({
         cancel: 'Cancel',
         apply: 'Apply',
         applying: 'Applying…',
+        toggleLangAria: 'Switch Chinese / English',
+        toggleCurrencyAria: 'Switch CNY / USD display currency',
+        editPriceAria: 'Edit model prices',
+        priceEditorTitle: 'Edit Model Prices',
+        priceModelLabel: 'Model',
+        priceCurrencyLabel: 'Currency',
+        pricePeakSplitLabel: 'Peak / Off-peak',
+        priceInputMiss: 'Input (miss)',
+        priceInputHit: 'Input (cached)',
+        priceOutput: 'Output',
+        pricePeakBand: 'Peak price (/1M tokens)',
+        priceFlatBand: 'Unit price (/1M tokens)',
+        priceOffPeakBand: 'Off-peak price (/1M tokens)',
+        priceSourceCustom: 'Custom',
+        priceSourceProvider: 'Provider price',
+        priceSourceCatalog: 'Default',
+        priceSourceUnset: 'Unpriced',
+        priceSave: 'Save',
+        priceReset: 'Reset',
+        priceInvalidErr: 'Please enter valid non-negative numbers.',
+        priceRowMiss: 'In',
+        priceRowHit: 'Hit',
+        priceRowOut: 'Out',
+        priceRowValley: 'Off',
+        priceRowPeak: 'Peak',
+        pricePerMillion: '/1M tokens',
         errWriterHeld: 'This session is held by another window or instance. Close the other instance and try again.',
         errUnsupportedEffort: 'The selected model does not support this reasoning effort. Choose another level or model before applying.',
         errModelUnavailable: 'The selected model or reasoning effort is currently unavailable. Choose another option before applying.',
@@ -190,18 +242,24 @@ window.__ModuleLoader__.load({
       '.dmh-trigger-effort{flex:none;font-size:12px;color:var(--dsw-alias-label-caption)}',
       '.dmh-trigger-chevron{flex:none;width:14px;height:14px;color:var(--dsw-alias-label-caption);transition:transform 120ms ease}',
       '.dmh-trigger[aria-expanded="true"] .dmh-trigger-chevron{transform:rotate(180deg)}',
-      '.dmh-dialog{box-sizing:border-box;width:360px;max-width:calc(100vw - 24px);height:346px;max-height:calc(100vh - 24px);position:fixed;inset:auto;z-index:1100;margin:0;padding:0;border:0;background:transparent;color:var(--dsw-alias-label-primary);overflow:visible}',
+      '.dmh-dialog{box-sizing:border-box;width:360px;max-width:calc(100vw - 24px);height:346px;max-height:calc(100vh - 24px);position:fixed;inset:auto;z-index:1100;margin:0;padding:0;border:0;background:transparent;color:var(--dsw-alias-label-primary);overflow:visible;--dmh-surface-subtle:var(--dsw-alias-illustration-background,var(--dsw-alias-bg-layer-2));--dmh-border-subtle:color-mix(in srgb,var(--dsw-alias-border-l2) 55%,var(--dsw-alias-border-l1))}',
       '.dmh-dialog[data-quota="true"]{width:676px}',
       '.dmh-shell{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:8px;min-width:0;height:100%}',
       '.dmh-dialog[data-quota="true"] .dmh-shell{grid-template-columns:minmax(0,1fr) 308px}',
       '.dmh-picker-card{box-sizing:border-box;grid-column:1;grid-row:1;display:flex;flex-direction:column;min-width:0;min-height:0;height:100%;border:1px solid var(--dsw-alias-border-l2);border-radius:14px;background:var(--dsw-alias-bg-layer-1);box-shadow:0 16px 40px color-mix(in srgb,var(--dsw-alias-label-primary) 18%,transparent);overflow:hidden}',
       '.dmh-header,.dmh-panes,.dmh-footer{min-width:0}',
       '@media(max-width:690px){.dmh-dialog[data-quota="true"]{height:auto;max-height:calc(100vh - 24px)}.dmh-dialog[data-quota="true"] .dmh-shell{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;height:auto;max-height:calc(100vh - 24px)}.dmh-dialog[data-quota="true"] .dmh-picker-card{height:min(346px,calc(100vh - 116px))}.dmh-dialog[data-quota="true"] .dmh-quota-col{grid-column:1;grid-row:2;height:auto;max-height:240px;overflow-y:auto}.dmh-dialog[data-quota="true"] .dmh-usage-half{flex:none;min-height:142px}}',
-      '.dmh-header{display:flex;align-items:center;justify-content:space-between;flex:none;gap:5px;padding:5px 7px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2)}',
+      '.dmh-header{display:flex;align-items:center;justify-content:space-between;flex:none;gap:5px;padding:5px 7px;border-bottom:1px solid var(--dmh-border-subtle);background:var(--dmh-surface-subtle)}',
       '.dmh-header-title-wrap{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}',
       '.dmh-title{margin:0;flex:0 0 auto;max-width:100%;font-size:13px;font-weight:600;line-height:20px;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere;white-space:normal}',
-      '.dmh-header-actions{display:flex;align-items:center;gap:4px;flex:none}',
+      '.dmh-header-actions{display:flex;align-items:center;gap:3px;flex:none}',
       '.dmh-dialog .dmh-btn,.dmh-dialog .dmh-icon-btn{min-height:24px;padding:0 6px;white-space:nowrap;font-size:11px}',
+      '.dmh-dialog .dmh-lang-btn,.dmh-dialog .dmh-currency-btn{padding:0 4px;font-size:9.5px;gap:1px}',
+      '.dmh-lang-part{color:var(--dsw-alias-label-caption);font-weight:500}',
+      '.dmh-lang-part[data-active="true"]{color:var(--dsw-alias-label-primary);font-weight:700}',
+      '.dmh-lang-sep{color:var(--dsw-alias-label-dimmed);font-weight:400}',
+      '.dmh-dialog .dmh-square-btn{width:24px;min-width:24px;height:24px;min-height:24px;padding:0}',
+      '.dmh-dialog .dmh-square-btn[data-active="true"]{background:var(--dsw-alias-interactive-bg-hover);border-color:var(--dsw-alias-border-l3);color:var(--dsw-alias-state-business-primary)}',
       '.dmh-icon-btn,.dmh-btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:28px;padding:0 10px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;font-weight:500;line-height:18px;cursor:pointer}',
       '.dmh-icon-btn{padding:0 8px}',
       '.dmh-icon-btn:hover:not(:disabled),.dmh-btn:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}',
@@ -211,7 +269,7 @@ window.__ModuleLoader__.load({
       '.dmh-btn-primary:hover:not(:disabled){background:var(--dsw-alias-button-primary-hover)}',
       '.dmh-panes{display:grid;grid-template-columns:32% minmax(0,1fr);grid-template-rows:minmax(0,1fr);flex:1 1 0;min-height:108px;overflow:hidden}',
       '.dmh-rail,.dmh-models,.dmh-quota-col{scrollbar-width:thin;overscroll-behavior:contain;overflow-x:hidden}',
-      '.dmh-rail{display:flex;flex-direction:column;gap:2px;min-width:0;min-height:0;padding:4px;border-right:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);overflow-y:auto;scrollbar-color:var(--dsw-alias-scrollbar-bg-l2) transparent}',
+      '.dmh-rail{display:flex;flex-direction:column;gap:2px;min-width:0;min-height:0;padding:4px;border-right:1px solid var(--dmh-border-subtle);background:var(--dmh-surface-subtle);overflow-y:auto;scrollbar-color:var(--dsw-alias-scrollbar-bg-l2) transparent}',
       '.dmh-provider{box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;flex:none;gap:0;width:100%;padding:3px 4px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;text-align:left;cursor:pointer}',
       '.dmh-provider:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}',
       '.dmh-provider[aria-selected="true"]{background:var(--dsw-alias-bg-layer-1);border-color:var(--dsw-alias-border-l2)}',
@@ -220,36 +278,38 @@ window.__ModuleLoader__.load({
       '.dmh-provider-name{min-width:0;overflow-wrap:anywhere;white-space:normal;font-size:11px;font-weight:500;line-height:18px}',
       '.dmh-provider-badges{display:inline-flex;align-items:center;gap:4px;flex:none}',
       '.dmh-provider-dot{width:6px;height:6px;border-radius:999px;background:var(--dsw-alias-state-business-primary)}',
-      '.dmh-provider-count{padding:0 5px;border-radius:999px;background:var(--dsw-alias-bg-module-platform);color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:16px}',
+      '.dmh-provider-count{padding:0 5px;border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 6%,var(--dmh-surface-subtle));color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:16px}',
       '.dmh-provider-sub{overflow-wrap:anywhere;white-space:normal;font-size:11px;line-height:15px;color:var(--dsw-alias-label-tertiary)}',
       '.dmh-provider-err{color:var(--dsw-alias-state-error-primary)}',
       '.dmh-main{display:flex;flex-direction:column;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;padding:5px 6px;gap:4px}',
       '.dmh-search-row{display:flex;align-items:center;gap:6px;flex:none}',
-      '.dmh-search-input{box-sizing:border-box;width:100%;min-width:0;height:25px;padding:0 7px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;line-height:18px}',
+      '.dmh-search-input{box-sizing:border-box;width:100%;min-width:0;height:25px;padding:0 7px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dmh-surface-subtle);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;line-height:18px}',
       '.dmh-search-input::placeholder{color:var(--dsw-alias-label-caption)}',
       '.dmh-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:8px;background:var(--dsw-alias-interactive-bg-hover-danger);color:var(--dsw-alias-state-error-primary);font-size:12px;line-height:17px;flex:none}',
       '.dmh-models{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto;min-height:44px;overflow-y:auto;padding-right:2px;scrollbar-color:var(--dsw-alias-scrollbar-bg-l2) transparent}',
       '.dmh-model{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;flex:none;gap:3px;width:100%;min-width:0;padding:3px 5px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;text-align:left;cursor:pointer}',
       '.dmh-model:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}',
-      '.dmh-model[data-draft="true"]{background:var(--dsw-alias-bg-layer-2);border-color:var(--dsw-alias-border-l3)}',
+      '.dmh-model[data-draft="true"]{background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 3%,var(--dmh-surface-subtle));border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary) 22%,var(--dsw-alias-border-l3))}',
       '.dmh-model-copy{display:flex;flex-direction:column;min-width:0;flex:1 1 auto;gap:2px}',
       '.dmh-model-title-row{display:flex;flex-direction:column;min-width:0}',
       '.dmh-model-name{font-size:12px;font-weight:500;line-height:18px;flex:0 1 auto;max-width:100%;min-width:0;overflow-wrap:anywhere;white-space:normal}',
       '.dmh-model-id{font-size:11px;line-height:16px;color:var(--dsw-alias-label-caption);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;flex:none;min-width:0;overflow-wrap:anywhere;white-space:normal}',
+      '.dmh-model-price{display:flex;flex-direction:column;min-width:0;font-size:10px;line-height:14px;color:var(--dsw-alias-label-caption);font-variant-numeric:tabular-nums}',
+      '.dmh-model-price-line{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '.dmh-model-desc{font-size:11px;line-height:15px;color:var(--dsw-alias-label-tertiary);overflow-wrap:anywhere;white-space:normal}',
       '.dmh-model-marks{display:inline-flex;align-items:center;gap:6px;flex:none}',
       '.dmh-model-active-tag{padding:1px 6px;border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 16%,transparent);color:var(--dsw-alias-state-business-primary);font-size:11px;font-weight:600;line-height:16px}',
       '.dmh-model-check{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;color:var(--dsw-alias-state-business-primary)}',
       '.dmh-empty{padding:10px 8px;color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:18px}',
       '.dmh-quota-col{box-sizing:border-box;grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0;height:100%;padding:8px 10px;border:1px solid var(--dsw-alias-border-l2);border-radius:14px;background:var(--dsw-alias-bg-layer-1);box-shadow:0 16px 40px color-mix(in srgb,var(--dsw-alias-label-primary) 18%,transparent);overflow:hidden;overflow-wrap:anywhere}',
-      '.dmh-usage-half{display:flex;flex-direction:column;flex:1 1 50%;min-height:112px;min-width:0;gap:5px;padding-bottom:6px;border-bottom:1px solid var(--dsw-alias-border-l1);overflow:visible;--dmh-chart-miss:var(--dsw-alias-state-business-primary);--dmh-chart-hit:color-mix(in srgb,var(--dsw-alias-state-success-primary) 68%,var(--dsw-alias-state-business-primary) 32%);--dmh-chart-out:var(--dsw-alias-state-warn-label)}',
+      '.dmh-usage-half{display:flex;flex-direction:column;flex:1 1 50%;min-height:112px;min-width:0;gap:5px;padding-bottom:6px;border-bottom:1px solid var(--dmh-border-subtle);overflow:visible;--dmh-chart-miss:var(--dsw-alias-state-business-primary);--dmh-chart-hit:color-mix(in srgb,var(--dsw-alias-state-success-primary) 50%,var(--dsw-alias-state-business-primary) 50%);--dmh-chart-out:var(--dsw-alias-state-warn-primary)}',
       '.dmh-quota-half{display:flex;flex-direction:column;flex:1 1 50%;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--dsw-alias-scrollbar-bg-l2) transparent}',
       '.dmh-usage-head{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;flex:none}',
       '.dmh-usage-title-wrap{display:flex;align-items:baseline;justify-content:flex-start;gap:6px;min-width:0}',
       '.dmh-usage-title{font-size:11.5px;font-weight:600;line-height:16px;color:var(--dsw-alias-label-primary);white-space:nowrap}',
       '.dmh-usage-summary{font-size:11px;font-weight:600;line-height:16px;color:var(--dsw-alias-label-secondary);flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}',
       '.dmh-usage-toggles{display:flex;align-items:center;justify-content:flex-end;gap:4px;width:100%;white-space:nowrap}',
-      '.dmh-usage-seg{position:relative;display:inline-grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;padding:2px;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;background:var(--dsw-alias-bg-layer-2);flex:none}',
+      '.dmh-usage-seg{position:relative;display:inline-grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;padding:2px;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;background:var(--dmh-surface-subtle);flex:none}',
       '.dmh-usage-seg[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}',
       '.dmh-usage-seg-thumb{position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px) / 2);border-radius:5px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);box-shadow:0 1px 2px color-mix(in srgb,var(--dsw-alias-label-primary) 8%,transparent);box-sizing:border-box;pointer-events:none;transition:transform 180ms cubic-bezier(0.22,1,0.36,1)}',
       '.dmh-usage-seg[data-count="3"] .dmh-usage-seg-thumb{width:calc((100% - 4px) / 3)}',
@@ -264,7 +324,7 @@ window.__ModuleLoader__.load({
       '.dmh-usage-yaxis{grid-column:1;grid-row:1;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;font-size:9px;line-height:10px;color:var(--dsw-alias-label-caption);font-variant-numeric:tabular-nums;white-space:nowrap;user-select:none}',
       '.dmh-usage-plot{grid-column:2;grid-row:1;position:relative;min-width:0;min-height:54px}',
       '.dmh-usage-grid{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}',
-      '.dmh-usage-gridline{width:100%;height:1px;background:var(--dsw-alias-border-l1)}',
+      '.dmh-usage-gridline{width:100%;height:1px;background:var(--dmh-border-subtle)}',
       '.dmh-usage-bars{position:relative;z-index:1;height:100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;gap:4px}',
       '.dmh-usage-bars[data-density="24"]{grid-template-columns:repeat(24,minmax(0,1fr));gap:1.5px}',
       '.dmh-usage-bars[data-density="30"]{grid-template-columns:repeat(30,minmax(0,1fr));gap:1.5px}',
@@ -274,11 +334,11 @@ window.__ModuleLoader__.load({
       '.dmh-usage-tooltip[data-align="left"]{left:0}',
       '.dmh-usage-tooltip[data-align="center"]{transform:translateX(-50%)}',
       '.dmh-usage-tooltip[data-align="right"]{right:0}',
-      '.dmh-usage-tooltip-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-bottom:2px;border-bottom:1px solid var(--dsw-alias-border-l1);font-weight:600;white-space:nowrap}',
+      '.dmh-usage-tooltip-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-bottom:2px;border-bottom:1px solid var(--dmh-border-subtle);font-weight:600;white-space:nowrap}',
       '.dmh-usage-tooltip-row{display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap;color:var(--dsw-alias-label-secondary)}',
       '.dmh-usage-tooltip-key{display:inline-flex;align-items:center;gap:4px}',
       '.dmh-usage-tooltip-val{font-weight:600;color:var(--dsw-alias-label-primary)}',
-      '.dmh-usage-tooltip-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:2px;border-top:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-tertiary);white-space:nowrap}',
+      '.dmh-usage-tooltip-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:2px;border-top:1px solid var(--dmh-border-subtle);color:var(--dsw-alias-label-tertiary);white-space:nowrap}',
       '.dmh-usage-bar{width:100%;max-width:11px;display:flex;flex-direction:column-reverse;border-radius:2px 2px 0 0;overflow:hidden;transition:height 180ms ease}',
       '.dmh-usage-bars[data-density="24"] .dmh-usage-bar,.dmh-usage-bars[data-density="30"] .dmh-usage-bar{max-width:5px;border-radius:1.5px 1.5px 0 0}',
       '.dmh-usage-seg-miss{width:100%;background:var(--dmh-chart-miss)}',
@@ -301,19 +361,20 @@ window.__ModuleLoader__.load({
       '.dmh-quota-note[data-tone="error"]{color:var(--dsw-alias-state-error-primary)}',
       '.dmh-quota-rows{display:flex;flex-direction:column;gap:10px;padding-top:6px}',
       '.dmh-quota-row{display:flex;flex-direction:column;gap:2px;min-width:0}',
-      '.dmh-quota-row-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 5px;min-width:0}',
+      '.dmh-quota-row-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 6px;min-width:0}',
+      '.dmh-quota-row-label-wrap{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:1px 5px;min-width:0}',
       '.dmh-quota-row-label{font-size:12px;line-height:17px;color:var(--dsw-alias-label-secondary);flex:none}',
-      '.dmh-quota-row-value{font-size:12px;font-weight:500;line-height:17px;color:var(--dsw-alias-label-primary);text-align:right;overflow-wrap:anywhere;white-space:normal}',
+      '.dmh-quota-row-value{font-size:12px;font-weight:500;line-height:17px;color:var(--dsw-alias-label-primary);text-align:right;overflow-wrap:anywhere;white-space:normal;flex:none}',
       '.dmh-quota-row-value[data-unavailable="true"]{font-weight:400;color:var(--dsw-alias-label-dimmed)}',
-      '.dmh-quota-reset{font-size:11px;line-height:15px;color:var(--dsw-alias-label-caption)}',
-      '.dmh-quota-bar{width:100%;height:6px;border-radius:999px;background:var(--dsw-alias-border-l1);overflow:hidden}',
+      '.dmh-quota-reset{font-size:10px;line-height:14px;color:var(--dsw-alias-label-caption);font-variant-numeric:tabular-nums;white-space:nowrap}',
+      '.dmh-quota-bar{width:100%;height:6px;border-radius:999px;background:var(--dmh-border-subtle);overflow:hidden}',
       '.dmh-quota-bar-fill{height:100%;border-radius:999px;background:var(--dsw-alias-state-business-primary);transition:width 140ms ease}',
-      '.dmh-quota-bar-fill[data-warn="true"]{background:var(--dsw-alias-state-warn-label)}',
+      '.dmh-quota-bar-fill[data-warn="true"]{background:var(--dsw-alias-state-warn-primary)}',
       '.dmh-quota-bar-fill[data-danger="true"]{background:var(--dsw-alias-state-error-primary)}',
       '.dmh-quota-wallets{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 8px}',
       '.dmh-quota-wallet{font-size:12px;font-weight:500;color:var(--dsw-alias-label-primary)}',
-      '.dmh-footer{display:flex;flex-direction:column;gap:4px;padding:4px 8px 6px;border-top:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);flex:none}',
-      '.dmh-effort{display:flex;flex-direction:column;gap:8px;--dmh-stop-low:color-mix(in srgb,var(--dsw-alias-state-business-primary) 50%,var(--dsw-alias-label-secondary) 50%);--dmh-stop-medium:var(--dsw-alias-state-business-primary);--dmh-stop-high:color-mix(in srgb,var(--dsw-alias-state-business-primary) 60%,var(--dsw-alias-state-error-primary) 40%);--dmh-stop-max:color-mix(in srgb,var(--dsw-alias-state-warn-label) 84%,var(--dsw-alias-label-primary) 16%);--dmh-stop-ultra:var(--dsw-alias-state-error-primary);--dmh-extra-off:color-mix(in srgb,var(--dsw-alias-state-success-primary) 62%,var(--dsw-alias-state-business-primary) 38%);--dmh-extra-peak:color-mix(in srgb,var(--dsw-alias-state-warn-label) 45%,var(--dsw-alias-state-error-primary) 55%);--dmh-extra-accent:color-mix(in srgb,var(--dsw-alias-state-business-primary) 68%,var(--dsw-alias-state-success-primary) 32%)}',
+      '.dmh-footer{display:flex;flex-direction:column;gap:4px;padding:4px 8px 6px;border-top:1px solid var(--dmh-border-subtle);background:var(--dmh-surface-subtle);flex:none}',
+      '.dmh-effort{display:flex;flex-direction:column;gap:8px;--dmh-stop-low:color-mix(in srgb,var(--dsw-alias-state-business-primary) 50%,var(--dsw-alias-label-secondary) 50%);--dmh-stop-medium:var(--dsw-alias-state-business-primary);--dmh-stop-high:color-mix(in srgb,var(--dsw-alias-state-done-primary) 65%,var(--dsw-alias-label-secondary) 35%);--dmh-stop-max:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 88%,var(--dsw-alias-label-primary) 12%);--dmh-stop-ultra:var(--dsw-alias-state-error-primary);--dmh-extra-off:color-mix(in srgb,var(--dsw-alias-state-success-primary) 62%,var(--dsw-alias-state-business-primary) 38%);--dmh-extra-peak:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 62%,var(--dsw-alias-state-error-primary) 38%);--dmh-extra-accent:color-mix(in srgb,var(--dsw-alias-state-business-primary) 68%,var(--dsw-alias-state-success-primary) 32%)}',
       '.dmh-effort-head{display:flex;align-items:center;justify-content:space-between;gap:8px}',
       '.dmh-effort-title{font-size:12px;font-weight:600;line-height:18px;color:var(--dsw-alias-label-primary)}',
       '.dmh-effort-value{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;line-height:18px;color:var(--dsw-alias-label-primary)}',
@@ -374,6 +435,28 @@ window.__ModuleLoader__.load({
       '.dmh-provider,.dmh-model{min-height:28px;justify-content:center}.dmh-model{justify-content:space-between}',
       '.dmh-model:disabled{cursor:progress}.dmh-model-marks:empty{display:none}',
       '.dmh-submit-err{flex:none;margin:0;font-size:12px;line-height:17px;color:var(--dsw-alias-state-error-primary)}',
+      '.dmh-price-editor{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden}',
+      '.dmh-price-body{display:flex;flex-direction:column;gap:8px;flex:1 1 0;min-height:0;overflow-y:auto;padding:8px 10px;scrollbar-width:thin;scrollbar-color:var(--dsw-alias-scrollbar-bg-l2) transparent}',
+      '.dmh-price-field{display:flex;flex-direction:column;gap:3px;min-width:0}',
+      '.dmh-price-head-row{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}',
+      '.dmh-price-label{font-size:11px;font-weight:600;line-height:15px;color:var(--dsw-alias-label-secondary)}',
+      '.dmh-price-badge{padding:1px 6px;border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 6%,var(--dmh-surface-subtle));color:var(--dsw-alias-label-tertiary);font-size:10px;font-weight:500;line-height:14px;white-space:nowrap}',
+      '.dmh-price-badge[data-custom="true"]{background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 16%,transparent);color:var(--dsw-alias-state-business-primary);font-weight:600}',
+      '.dmh-price-select{box-sizing:border-box;width:100%;min-width:0;height:26px;padding:0 6px;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;background:var(--dmh-surface-subtle);color:var(--dsw-alias-label-primary);font:inherit;font-size:11.5px;line-height:18px}',
+      '.dmh-price-select option,.dmh-price-select optgroup{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary)}',
+      '.dmh-price-select:focus-visible,.dmh-price-input:focus-visible,.dmh-price-check:focus-visible{outline:2px solid var(--dsw-alias-border-l3);outline-offset:1px}',
+      '.dmh-price-row-split{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}',
+      '.dmh-price-check-label{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:500;line-height:16px;color:var(--dsw-alias-label-secondary);cursor:pointer;user-select:none}',
+      '.dmh-price-check{margin:0;accent-color:var(--dsw-alias-state-business-primary)}',
+      '.dmh-price-band{display:flex;flex-direction:column;gap:5px;padding:7px 8px;border:1px solid var(--dmh-border-subtle);border-radius:9px;background:var(--dmh-surface-subtle)}',
+      '.dmh-price-band-title{font-size:10.5px;font-weight:600;line-height:14px;color:var(--dsw-alias-label-secondary)}',
+      '.dmh-price-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}',
+      '.dmh-price-input-group{display:flex;flex-direction:column;gap:2px;min-width:0}',
+      '.dmh-price-input-label{font-size:10px;line-height:13px;color:var(--dsw-alias-label-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.dmh-price-input{box-sizing:border-box;width:100%;min-width:0;height:25px;padding:0 6px;border:1px solid var(--dsw-alias-border-l2);border-radius:6px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:11.5px;line-height:16px;font-variant-numeric:tabular-nums}',
+      '.dmh-price-err{margin:0;font-size:11px;line-height:15px;color:var(--dsw-alias-state-error-primary)}',
+      '.dmh-price-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-top:1px solid var(--dmh-border-subtle);background:var(--dmh-surface-subtle);flex:none}',
+      '.dmh-price-footer-right{display:flex;align-items:center;gap:6px;margin-left:auto}',
       '@media (prefers-reduced-motion:reduce){.dmh-slider-track::before,.dmh-slider-thumb,.dmh-slider-tick,.dmh-extra-btn,.dmh-effort-value,.dmh-usage-bar,.dmh-usage-toggle{transition:none;animation:none}}',
       '@media (max-width:360px){.dmh-header-current,.dmh-provider-count,.dmh-model-active-tag{display:none}.dmh-main{padding-inline:4px}.dmh-quota-row-top{flex-wrap:wrap;gap:2px}}',
     ].join('\n')
@@ -455,6 +538,7 @@ window.__ModuleLoader__.load({
           day: 'numeric',
           hour: '2-digit',
           minute: '2-digit',
+          hour12: false,
         })
       } catch {
         return new Date(resetsAtSeconds * 1000).toLocaleString()
@@ -1223,6 +1307,150 @@ window.__ModuleLoader__.load({
       }))
     }
 
+    function PriceEditIcon() {
+      return h('svg', {
+        width: 12,
+        height: 12,
+        viewBox: '0 0 16 16',
+        fill: 'none',
+        'aria-hidden': 'true',
+      },
+        h('rect', {
+          x: '2.25',
+          y: '2.25',
+          width: '11.5',
+          height: '11.5',
+          rx: '2.2',
+          stroke: 'currentColor',
+          strokeWidth: '1.4',
+        }),
+        h('path', {
+          d: 'M5.5 10.5L10.5 5.5M8.4 5.5H10.5V7.6',
+          stroke: 'currentColor',
+          strokeWidth: '1.35',
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+        })
+      )
+    }
+
+    const LOCALE_STORAGE_KEY = 'dsh-model-hub.locale'
+    const CURRENCY_STORAGE_KEY = 'dsh.ui-usage-billing.currency'
+    const CURRENCY_EVENT_NAME = 'dsh.ui-usage-billing.currency-pref'
+    const DEFAULT_USD_TO_CNY = 6.79
+    const USER_PRICES_STORAGE_KEY = 'dsh.ui-usage-billing.prices'
+
+    function readStoredLocale() {
+      try {
+        if (typeof localStorage === 'undefined') return null
+        const val = localStorage.getItem(LOCALE_STORAGE_KEY)
+        return val === 'zh' || val === 'en' ? val : null
+      } catch {
+        return null
+      }
+    }
+
+    function writeStoredLocale(lang) {
+      try {
+        if (typeof localStorage === 'undefined') return
+        if (lang === 'zh' || lang === 'en') localStorage.setItem(LOCALE_STORAGE_KEY, lang)
+      } catch {}
+    }
+
+    function readStoredCurrency() {
+      try {
+        if (typeof localStorage === 'undefined') return 'CNY'
+        const val = localStorage.getItem(CURRENCY_STORAGE_KEY)
+        return val === 'usd' || val === 'USD' ? 'USD' : 'CNY'
+      } catch {
+        return 'CNY'
+      }
+    }
+
+    function writeStoredCurrency(currency) {
+      try {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem(CURRENCY_STORAGE_KEY, currency === 'USD' ? 'usd' : 'cny')
+        }
+        if (typeof window !== 'undefined' && typeof CustomEvent === 'function') {
+          window.dispatchEvent(new CustomEvent(CURRENCY_EVENT_NAME))
+        }
+      } catch {}
+    }
+
+    function normalizeUserPriceEntry(rawKey, rawDoc) {
+      if (typeof rawKey !== 'string' || !rawKey.trim() || !rawDoc || typeof rawDoc !== 'object') return null
+      const input = Number(rawDoc.input)
+      const cacheHit = Number(rawDoc.cacheHit)
+      const output = Number(rawDoc.output)
+      if (![input, cacheHit, output].every(n => Number.isFinite(n) && n >= 0)) return null
+      let offPeak
+      if (rawDoc.offPeak && typeof rawDoc.offPeak === 'object') {
+        const oi = Number(rawDoc.offPeak.input)
+        const oh = Number(rawDoc.offPeak.cacheHit)
+        const oo = Number(rawDoc.offPeak.output)
+        if ([oi, oh, oo].every(n => Number.isFinite(n) && n >= 0)) {
+          offPeak = { input: oi, cacheHit: oh, output: oo }
+        }
+      }
+      const origin = typeof rawDoc.origin === 'string' && rawDoc.origin.trim() ? rawDoc.origin.trim() : undefined
+      return {
+        key: rawKey.trim(),
+        ...(origin ? { origin } : {}),
+        currency: rawDoc.currency === 'USD' ? 'USD' : 'CNY',
+        input,
+        cacheHit,
+        output,
+        ...(offPeak ? { offPeak } : {}),
+      }
+    }
+
+    function readUserPrices() {
+      try {
+        if (typeof localStorage === 'undefined') return []
+        const raw = localStorage.getItem(USER_PRICES_STORAGE_KEY)
+        if (!raw) return []
+        const parsed = JSON.parse(raw)
+        if (!parsed || typeof parsed !== 'object') return []
+        const out = []
+        if (Array.isArray(parsed)) {
+          for (const item of parsed) {
+            if (item && typeof item === 'object' && typeof item.key === 'string') {
+              const norm = normalizeUserPriceEntry(item.key, item)
+              if (norm) out.push(norm)
+            }
+          }
+        } else {
+          for (const [k, v] of Object.entries(parsed)) {
+            const norm = normalizeUserPriceEntry(k, v)
+            if (norm) out.push(norm)
+          }
+        }
+        return out
+      } catch {
+        return []
+      }
+    }
+
+    function writeUserPrices(entries) {
+      try {
+        if (typeof localStorage === 'undefined') return
+        const clean = (Array.isArray(entries) ? entries : [])
+          .map(e => normalizeUserPriceEntry(e?.key, e))
+          .filter(Boolean)
+          .map(e => ({
+            key: e.key,
+            ...(e.origin ? { origin: e.origin } : {}),
+            input: e.input,
+            cacheHit: e.cacheHit,
+            output: e.output,
+            ...(e.offPeak ? { offPeak: e.offPeak } : {}),
+            ...(e.currency === 'USD' ? { currency: 'USD' } : {}),
+          }))
+        localStorage.setItem(USER_PRICES_STORAGE_KEY, JSON.stringify(clean))
+      } catch {}
+    }
+
     function formatCompactTokens(val) {
       const n = typeof val === 'number' && Number.isFinite(val) && val > 0 ? val : 0
       if (n === 0) return '0'
@@ -1242,36 +1470,181 @@ window.__ModuleLoader__.load({
     }
 
     const FALLBACK_MODEL_PRICES = Object.freeze({
-      'gemini-pro': { currency: 'USD', input: 2.5, cacheHit: 0.25, output: 15 },
-      'gemini-3.8-flash': { currency: 'USD', input: 1.5, cacheHit: 0.15, output: 7.5 },
-      'gemini-3.7-flash': { currency: 'USD', input: 1.5, cacheHit: 0.15, output: 7.5 },
-      'gemini-flash': { currency: 'USD', input: 1.5, cacheHit: 0.15, output: 7.5 },
-      'gemini-2.5-pro': { currency: 'USD', input: 1.25, cacheHit: 0.125, output: 10 },
-      'gemini-2.5-flash': { currency: 'USD', input: 0.3, cacheHit: 0.03, output: 2.5 },
-      'gemini-2.5-flash-lite': { currency: 'USD', input: 0.1, cacheHit: 0.01, output: 0.4 },
-      'gemini-3-flash-preview': { currency: 'USD', input: 0.5, cacheHit: 0.05, output: 3 },
-      'gemini-3.1-pro-preview': { currency: 'USD', input: 2, cacheHit: 0.2, output: 12 },
-      'gemini-3.1-flash-lite': { currency: 'USD', input: 0.25, cacheHit: 0.025, output: 1.5 },
-      'gemini-3.1-flash-lite-preview': { currency: 'USD', input: 0.25, cacheHit: 0.025, output: 1.5 },
-      'gemini-3.5-flash': { currency: 'USD', input: 1.5, cacheHit: 0.15, output: 9 },
-      'gemini-3.5-flash-lite': { currency: 'USD', input: 0.3, cacheHit: 0.03, output: 2.5 },
-      'gemini-4-argon': { currency: 'USD', input: 2, cacheHit: 0.1, output: 10 },
+      // DeepSeek (CNY native; Beijing peak 09:00-12:00 / 14:00-18:00 weekdays, off-peak 50% off)
+      flash: { currency: 'CNY', input: 2, cacheHit: 0.04, output: 8, offPeak: { input: 1, cacheHit: 0.02, output: 4 } },
+      pro: { currency: 'CNY', input: 9, cacheHit: 0.3, output: 27, offPeak: { input: 4.5, cacheHit: 0.15, output: 13.5 } },
+      'deepseek-v3.2': { currency: 'USD', input: 0.28, cacheHit: 0.028, output: 0.42 },
+      'deepseek-r1-0528': { currency: 'USD', input: 0.5, cacheHit: 0.35, output: 2.15 },
+
+      // Google Gemini (USD native; official standard price)
       'gemini-4-neon': { currency: 'USD', input: 3, cacheHit: 0.15, output: 15 },
       'gemini-4-hydrogen': { currency: 'USD', input: 1.5, cacheHit: 0.075, output: 7.5 },
-      'gemini-4-carbon': { currency: 'USD', input: 2, cacheHit: 0.1, output: 10 },
+      'gemini-4-carbon': { currency: 'USD', input: 4, cacheHit: 0.2, output: 20 },
+      'gemini-4-argon': { currency: 'USD', input: 4, cacheHit: 0.2, output: 20 },
+      'gemini-3.8-flash': { currency: 'USD', input: 0.75, cacheHit: 0.075, output: 3.75 },
+      'gemini-3.7-flash': { currency: 'USD', input: 0.75, cacheHit: 0.075, output: 3.75 },
+      'gemini-flash': { currency: 'USD', input: 0.75, cacheHit: 0.075, output: 3.75 },
+      'gemini-3.5-flash': { currency: 'USD', input: 1.5, cacheHit: 0.15, output: 9 },
+      'gemini-3.5-flash-lite': { currency: 'USD', input: 0.3, cacheHit: 0.03, output: 2.5 },
+      'gemini-3.1-pro-preview': { currency: 'USD', input: 2, cacheHit: 0.2, output: 12 },
+      'gemini-pro': { currency: 'USD', input: 2, cacheHit: 0.2, output: 12 },
+      'gemini-3.1-flash-lite': { currency: 'USD', input: 0.25, cacheHit: 0.025, output: 1.5 },
+      'gemini-3.1-flash-lite-preview': { currency: 'USD', input: 0.25, cacheHit: 0.025, output: 1.5 },
+      'gemini-3-flash-preview': { currency: 'USD', input: 0.5, cacheHit: 0.05, output: 3 },
+      'gemini-2.5-pro': { currency: 'USD', input: 0.75, cacheHit: 0.075, output: 3.75 },
+      'gemini-2.5-flash': { currency: 'USD', input: 0.3, cacheHit: 0.03, output: 2.5 },
+      'gemini-2.5-flash-lite': { currency: 'USD', input: 0.1, cacheHit: 0.01, output: 0.4 },
       'gemini-flash-latest': { currency: 'USD', input: 0.75, cacheHit: 0.075, output: 3.75 },
       'gemini-flash-lite-latest': { currency: 'USD', input: 0.3, cacheHit: 0.03, output: 2.5 },
+
+      // Anthropic Claude (USD native; official standard price)
+      'claude-fable-5-2': { currency: 'USD', input: 8, cacheHit: 0.2, output: 40 },
+      'claude-fable-5-1': { currency: 'USD', input: 10, cacheHit: 0.25, output: 50 },
+      'claude-fable-5': { currency: 'USD', input: 10, cacheHit: 1, output: 50 },
+      'claude-opus-5-5': { currency: 'USD', input: 4, cacheHit: 0.2, output: 20 },
+      'claude-sonnet-5-5': { currency: 'USD', input: 2, cacheHit: 0.1, output: 10 },
+      'claude-haiku-5-5': { currency: 'USD', input: 0.1, cacheHit: 0.01, output: 0.5 },
+      'claude-opus-5': { currency: 'USD', input: 5, cacheHit: 0.5, output: 25 },
+      'claude-sonnet-5': { currency: 'USD', input: 2, cacheHit: 0.2, output: 10 },
+      'claude-opus-4-8': { currency: 'USD', input: 5, cacheHit: 0.5, output: 25 },
+      'claude-opus-4-7': { currency: 'USD', input: 5, cacheHit: 0.5, output: 25 },
+      'claude-opus-4-6': { currency: 'USD', input: 5, cacheHit: 0.5, output: 25 },
+      'claude-opus-4-5': { currency: 'USD', input: 5, cacheHit: 0.5, output: 25 },
+      'claude-sonnet-4-6': { currency: 'USD', input: 3, cacheHit: 0.3, output: 15 },
+      'claude-sonnet-4-5': { currency: 'USD', input: 3, cacheHit: 0.3, output: 15 },
+      'claude-haiku-4-5': { currency: 'USD', input: 1, cacheHit: 0.1, output: 5 },
+
+      // OpenAI GPT (USD native; official standard price)
+      'gpt-6.3-astra': { currency: 'USD', input: 8, cacheHit: 0.4, output: 40 },
+      'gpt-6.2-astra': { currency: 'USD', input: 8, cacheHit: 0.4, output: 40 },
+      'gpt-6-astra': { currency: 'USD', input: 10, cacheHit: 1, output: 50 },
+      'gpt-6.2-sol': { currency: 'USD', input: 2, cacheHit: 0.1, output: 10 },
+      'gpt-6.1-sol': { currency: 'USD', input: 2, cacheHit: 0.1, output: 10 },
+      'gpt-6-sol': { currency: 'USD', input: 2, cacheHit: 0.2, output: 10 },
+      'gpt-6.1-terra': { currency: 'USD', input: 1, cacheHit: 0.05, output: 5 },
+      'gpt-6-luna': { currency: 'USD', input: 0.1, cacheHit: 0.01, output: 0.5 },
+      'gpt-5.6-sol': { currency: 'USD', input: 5, cacheHit: 0.5, output: 30 },
+      'gpt-5.6-terra': { currency: 'USD', input: 2, cacheHit: 0.2, output: 12 },
+      'gpt-5.6-luna': { currency: 'USD', input: 0.2, cacheHit: 0.02, output: 1.2 },
+      'gpt-5.5': { currency: 'USD', input: 5, cacheHit: 0.5, output: 30 },
+      'gpt-5.4': { currency: 'USD', input: 2.5, cacheHit: 0.25, output: 15 },
+      'gpt-5.4-mini': { currency: 'USD', input: 0.75, cacheHit: 0.075, output: 4.5 },
+      'gpt-5.4-nano': { currency: 'USD', input: 0.2, cacheHit: 0.02, output: 1.25 },
+      'gpt-5.3-codex': { currency: 'USD', input: 1.75, cacheHit: 0.175, output: 14 },
+      'gpt-5.2': { currency: 'USD', input: 1.75, cacheHit: 0.175, output: 14 },
+      'gpt-5.2-codex': { currency: 'USD', input: 1.75, cacheHit: 0.175, output: 14 },
+      'gpt-5.1': { currency: 'USD', input: 1.25, cacheHit: 0.125, output: 10 },
+      'gpt-5': { currency: 'USD', input: 1.25, cacheHit: 0.125, output: 10 },
+      'gpt-5-mini': { currency: 'USD', input: 0.25, cacheHit: 0.025, output: 2 },
+      'gpt-5-nano': { currency: 'USD', input: 0.05, cacheHit: 0.005, output: 0.4 },
+
+      // xAI Grok (USD native; official standard price)
+      'grok-4.7': { currency: 'USD', input: 2, cacheHit: 0.5, output: 6 },
+      'grok-4.6': { currency: 'USD', input: 2, cacheHit: 0.5, output: 6 },
+      'grok-4.5': { currency: 'USD', input: 2, cacheHit: 0.3, output: 6 },
+      'grok-4.3': { currency: 'USD', input: 1.25, cacheHit: 0.2, output: 2.5 },
+
+      // Zhipu GLM (CNY native)
+      'glm-5.4': { currency: 'CNY', input: 8, cacheHit: 2, output: 28 },
+      'glm-5.3': { currency: 'CNY', input: 8, cacheHit: 2, output: 28 },
+      glm: { currency: 'CNY', input: 8, cacheHit: 2, output: 28 },
+      'glm-5.3-flash': { currency: 'CNY', input: 0.8, cacheHit: 0.23, output: 2.8 },
+      'glm-5.3-flashx': { currency: 'CNY', input: 2, cacheHit: 0.57, output: 7 },
+      'glm-5.1': { currency: 'CNY', input: 6, cacheHit: 1.3, output: 24 },
+      'glm-5-turbo': { currency: 'CNY', input: 5, cacheHit: 1.2, output: 22 },
+      'glm-5v-turbo': { currency: 'CNY', input: 5, cacheHit: 1.2, output: 22 },
+      'glm-5': { currency: 'CNY', input: 4, cacheHit: 1, output: 18 },
+      'glm-4.7': { currency: 'CNY', input: 4, cacheHit: 1, output: 16 },
+      'glm-4.6': { currency: 'CNY', input: 4, cacheHit: 0.8, output: 16 },
+      'glm-4.5-air': { currency: 'CNY', input: 0.8, cacheHit: 0.16, output: 2 },
+      'glm-4.7-flash': { currency: 'CNY', input: 0, cacheHit: 0, output: 0 },
+      'glm-4.5-flash': { currency: 'CNY', input: 0, cacheHit: 0, output: 0 },
+
+      // Qwen (CNY / USD official)
+      'qwen4-max': { currency: 'CNY', input: 10, cacheHit: 0.5, output: 30 },
+      'qwen-3.8-max': { currency: 'CNY', input: 12, cacheHit: 1.5, output: 36 },
+      'qwen-3.8-flash': { currency: 'CNY', input: 0.8, cacheHit: 0.1, output: 2.7 },
+      'qwen-3.8-27b': { currency: 'CNY', input: 3, cacheHit: 0.6, output: 12 },
+      'qwen-max': { currency: 'CNY', input: 12, cacheHit: 1.2, output: 36 },
+      'qwen3.7-plus': { currency: 'USD', input: 0.4, cacheHit: 0.04, output: 1.6 },
+      'qwen-plus': { currency: 'CNY', input: 0.8, cacheHit: 0.08, output: 4.8 },
+      'qwen-flash': { currency: 'CNY', input: 0.2, cacheHit: 0.02, output: 2 },
+
+      // Kimi (CNY native)
+      'kimi-k3': { currency: 'CNY', input: 20, cacheHit: 2, output: 100 },
+      'kimi-k3.1-pro': { currency: 'CNY', input: 13, cacheHit: 1.3, output: 68 },
+      'kimi-k3.1-pro-highspeed': { currency: 'CNY', input: 26, cacheHit: 1.3, output: 136 },
+      'kimi-k2.8-preview': { currency: 'CNY', input: 6.5, cacheHit: 1.7, output: 27 },
+      kimi: { currency: 'CNY', input: 6.5, cacheHit: 1.3, output: 27 },
+
+      // MiniMax / Xiaomi MiMo / Tencent Hunyuan / StepFun / Space Bunny
+      'minimax-m4': { currency: 'USD', input: 0.8, cacheHit: 0.05, output: 3.1 },
+      'minimax-m3.1-flash': { currency: 'CNY', input: 1, cacheHit: 0.1, output: 4 },
+      minimax: { currency: 'CNY', input: 2.1, cacheHit: 0.42, output: 8.4 },
+      'minimax-m2.7-highspeed': { currency: 'CNY', input: 4.2, cacheHit: 0.42, output: 16.8 },
+      'mimo-v2.6-pro': { currency: 'CNY', input: 3, cacheHit: 0.025, output: 6 },
+      'mimo-v2.6-flash': { currency: 'CNY', input: 1, cacheHit: 0.02, output: 2 },
+      'mimo-v2.6-pro-ultraspeed': { currency: 'CNY', input: 30, cacheHit: 0.25, output: 60 },
+      'hunyuan-hy4': { currency: 'CNY', input: 6, cacheHit: 0.3, output: 18 },
+      'hunyuan-hy4-flash': { currency: 'CNY', input: 0.5, cacheHit: 0.02, output: 2 },
+      'hy4flash-free': { currency: 'CNY', input: 0, cacheHit: 0, output: 0 },
+      'hunyuan-t1': { currency: 'CNY', input: 1, cacheHit: 0.1, output: 4 },
+      'step-5': { currency: 'USD', input: 1, cacheHit: 0.1, output: 2.7 },
+      'space-bunny': { currency: 'USD', input: 0.15, cacheHit: 0.03, output: 0.6 },
     })
 
     const FALLBACK_MODEL_ALIASES = Object.freeze({
       'gemini-3.6-flash': 'gemini-flash',
       'gemini-3-6-flash': 'gemini-flash',
+      'gemini-3-7-flash': 'gemini-3.7-flash',
+      'gemini-3-8-flash': 'gemini-3.8-flash',
       'gemini-pro-latest': 'gemini-pro',
       'gemini-3.1-pro': 'gemini-3.1-pro-preview',
       'gemini-3-flash': 'gemini-3-flash-preview',
+      'gemini-pro-orchestrator': 'gemini-4-carbon',
+      'gemini-pro-orchestrator-neon': 'gemini-4-neon',
+      'gemini-pro-orchestrator-argon': 'gemini-4-argon',
+      'gemini-pro-orchestrator-g1-pro': 'gemini-4-argon',
+      'deepseek-flash': 'flash',
+      'deepseek-v4-flash': 'flash',
+      'deepseek-v4.1-flash': 'flash',
+      'deepseek-v4.1-flash-1017': 'flash',
+      'deepseek-v4.1-flash-1214': 'flash',
+      'deepseek-v4.1-flash-sg': 'flash',
+      'deepseek-v4.1': 'flash',
+      'deepseek-chat': 'flash',
+      'deepseek-pro': 'pro',
+      'deepseek-v4-pro': 'pro',
+      'deepseek-v4-pro-0813': 'pro',
+      'deepseek-reasoner': 'pro',
+      'claude-fable': 'claude-fable-5-1',
+      'glm-5.2': 'glm',
+      'glm-5-4': 'glm-5.4',
+      'qwen3.8-max': 'qwen-3.8-max',
+      'qwen3.8-flash': 'qwen-3.8-flash',
+      'qwen3.8-27b': 'qwen-3.8-27b',
+      'qwen3.7-max': 'qwen-max',
+      'qwen3.5-plus': 'qwen-plus',
+      'qwen3.5-flash': 'qwen-flash',
+      'kimi-k3-1': 'kimi-k3.1-pro',
+      'kimi-for-coding': 'kimi-k2.8-preview',
+      'kimi-k2.7-code': 'kimi',
+      'minimax-m3': 'minimax',
+      'minimax-m2.7': 'minimax',
+      'minimax/m4': 'minimax-m4',
+      m4: 'minimax-m4',
+      hy4: 'hunyuan-hy4',
+      hy4std: 'hunyuan-hy4',
+      'hy4-flash': 'hunyuan-hy4-flash',
+      'hy4-flash-free': 'hy4flash-free',
+      'step-5-preview': 'step-5',
     })
 
-    function resolvePricingLookup(pricingDoc) {
+    // Only DeepSeek officially bills by time-of-day peak/off-peak tiers.
+    // Other providers' batch/Flex tiers are separate service levels, not peak pricing.
+    const OFFICIAL_PEAK_MODEL_KEYS = new Set(['flash', 'pro'])
+
+    function resolvePricingLookup(pricingDoc, userPrices) {
       const rate = typeof pricingDoc?.rate === 'number' && Number.isFinite(pricingDoc.rate) && pricingDoc.rate > 0
         ? pricingDoc.rate
         : null
@@ -1287,62 +1660,194 @@ window.__ModuleLoader__.load({
           }
         }
       }
+      const isRuntimeLive = pricingDoc?.source === 'live'
+      const resolveKnownFallback = rawKey => {
+        const tail = rawKey.includes('/') ? rawKey.slice(rawKey.lastIndexOf('/') + 1) : rawKey
+        const aliased = aliases.get(rawKey) || aliases.get(tail)
+        return FALLBACK_MODEL_PRICES[rawKey] || FALLBACK_MODEL_PRICES[tail] || (aliased ? FALLBACK_MODEL_PRICES[aliased] : undefined)
+      }
       if (Array.isArray(pricingDoc?.catalog)) {
         for (const row of pricingDoc.catalog) {
           if (row && typeof row.key === 'string' && row.price && typeof row.price === 'object') {
-            map.set(row.key.trim().toLowerCase(), row.price)
+            const key = row.key.trim().toLowerCase()
+            const fallback = resolveKnownFallback(key)
+            // Official DeepSeek peak/off-peak entries follow the host's maintained catalog;
+            // everything else prefers our newer first-party live/fallback prices.
+            if (isRuntimeLive && fallback && !OFFICIAL_PEAK_MODEL_KEYS.has(key)) continue
+            map.set(key, row.price)
           }
         }
       }
-      if (Array.isArray(pricingDoc?.extraModels)) {
-        for (const row of pricingDoc.extraModels) {
-          if (row && typeof row.key === 'string' && row.price && typeof row.price === 'object') {
-            map.set(row.key.trim().toLowerCase(), row.price)
-          }
-        }
-      }
-      if (pricingDoc?.prices && typeof pricingDoc.prices === 'object') {
+      // Billing's live prices and extraModels mix gateways without provider IDs.
+      // Only accept the legacy non-live price map as a default catalog.
+      if (!isRuntimeLive && pricingDoc?.prices && typeof pricingDoc.prices === 'object') {
         for (const [k, v] of Object.entries(pricingDoc.prices)) {
+          if (!v || typeof v !== 'object') continue
+          const key = k.trim().toLowerCase()
+          if (map.get(key)?.offPeak && !v.offPeak) continue
+          map.set(key, { ...v, currency: v.currency || map.get(key)?.currency || 'USD' })
+        }
+      }
+      if (pricingDoc?.livePrices && typeof pricingDoc.livePrices === 'object') {
+        for (const [k, v] of Object.entries(pricingDoc.livePrices)) {
           if (v && typeof v === 'object') {
             const key = k.trim().toLowerCase()
-            const prev = map.get(key)
-            map.set(key, prev && prev.currency && !v.currency ? { ...v, currency: prev.currency } : v)
+            const prev = map.get(key) || resolveKnownFallback(key)
+            if (prev?.currency === 'CNY' && v.currency !== 'CNY') continue
+            map.set(key, {
+              ...v,
+              currency: v.currency || 'USD',
+              ...(!v.offPeak && prev?.offPeak ? { offPeak: prev.offPeak } : {}),
+            })
           }
         }
       }
-      return { rate, map, aliases }
+      // Strip non-official peak/off-peak tiers (e.g. Gemini Flex "offPeak" or batch prices)
+      // so only DeepSeek's real time-of-day peak pricing shows two rows.
+      for (const [key, price] of map.entries()) {
+        if (price && typeof price === 'object' && price.offPeak && !OFFICIAL_PEAK_MODEL_KEYS.has(key)) {
+          const { offPeak: _offPeak, ...flat } = price
+          map.set(key, flat)
+        }
+      }
+      if (Array.isArray(userPrices)) {
+        for (const entry of userPrices) {
+          if (!entry || typeof entry.key !== 'string' || !entry.key.trim() || entry.origin) continue
+          const key = entry.key.trim().toLowerCase()
+          map.set(key, { ...entry, userPriced: true })
+        }
+      }
+      return { rate, map, aliases, providerPrices: pricingDoc?.providerPrices, userPrices }
+    }
+
+    function providerPrice(lookup, providerId, model) {
+      const id = String(model.id || '').trim().toLowerCase()
+      const provider = String(providerId || '').trim().toLowerCase()
+      const fallback = lookupModelPrice(lookup.map, id, lookup.aliases)
+      if (!provider || !id) return fallback
+      const origin = 'direct:' + provider
+      const custom = Array.isArray(lookup.userPrices) && lookup.userPrices.find(e =>
+        (e?.origin === origin || e?.origin === provider) && e.key?.toLowerCase() === id)
+      if (custom) return { ...custom, userPriced: true }
+      const rows = lookup.providerPrices?.[provider]
+      const cost = model.cost
+      const valid = v => Number.isFinite(v) && v >= 0
+      const offer = valid(cost?.input) && valid(cost?.output) ? cost : rows?.[id]
+      if (!valid(offer?.input) || !valid(offer?.output)) return fallback
+      const hit = offer.cacheHit ?? offer.cacheRead ?? offer.cache_read
+      return { ...offer, currency: offer.currency === 'CNY' ? 'CNY' : 'USD',
+        cacheHit: valid(hit) ? hit : undefined, providerPriced: true }
+    }
+
+    function modelIdCandidates(modelId) {
+      if (!modelId) return []
+      const raw = String(modelId).trim().toLowerCase()
+      if (!raw) return []
+      const slash = raw.lastIndexOf('/')
+      const base = slash >= 0 ? raw.slice(slash + 1) : raw
+      const norm = base.replace(/-\d{8}$/, '')
+      const noEffort = norm.replace(/-(?:low|medium|high|max|ultra|xhigh|minimal|off)$/, '')
+      const dashed = noEffort.replace(/\./g, '-')
+      return [...new Set([raw, base, norm, noEffort, `${noEffort}-preview`, dashed, `${dashed}-preview`].filter(Boolean))]
     }
 
     function lookupModelPrice(map, modelId, aliases) {
       if (!modelId || map.size === 0) return null
-      const tryKey = candidate => {
-        if (!candidate) return null
-        if (map.has(candidate)) return map.get(candidate)
+      for (const candidate of modelIdCandidates(modelId)) {
+        const direct = map.get(candidate)
         const aliased = aliases?.get(candidate)
-        if (aliased && map.has(aliased)) return map.get(aliased)
-        return null
+        const aliasedPrice = aliased ? map.get(aliased) : undefined
+        // A user's explicit custom price for this exact id wins; otherwise an official
+        // alias (e.g. deepseek-chat -> flash CNY peak/off-peak) beats a flat third-party entry.
+        if (direct?.userPriced) return direct
+        if (aliasedPrice) return aliasedPrice
+        if (direct) return direct
       }
-      const raw = String(modelId).trim().toLowerCase()
-      const direct = tryKey(raw)
-      if (direct) return direct
-      const slash = raw.lastIndexOf('/')
-      const base = slash >= 0 ? raw.slice(slash + 1) : raw
-      const baseHit = tryKey(base)
-      if (baseHit) return baseHit
-      const norm = base.replace(/-\d{8}$/, '')
-      const normHit = tryKey(norm)
-      if (normHit) return normHit
-      const noEffort = norm.replace(/-(?:low|medium|high|max|ultra|xhigh|minimal|off)$/, '')
-      return tryKey(noEffort) || tryKey(`${noEffort}-preview`)
+      return null
     }
 
-    function enrichUsageView(usageDoc, pricingDoc) {
+    function resolvePriceStorageKey(modelId, aliases, map) {
+      const candidates = modelIdCandidates(modelId)
+      if (candidates.length === 0) return ''
+      for (const candidate of candidates) {
+        const aliased = aliases?.get(candidate)
+        if (aliased) return aliased
+        if (map?.has(candidate)) return candidate
+      }
+      return candidates[candidates.length - 1] === `${candidates[0]}-preview` ? candidates[0] : (candidates[2] || candidates[0])
+    }
+
+    function convertPriceUnit(value, fromCurrency, toCurrency, rate) {
+      const n = Number(value)
+      if (!Number.isFinite(n) || n < 0) return null
+      const from = fromCurrency === 'CNY' ? 'CNY' : 'USD'
+      const to = toCurrency === 'CNY' || toCurrency === 'USD' ? toCurrency : from
+      if (from === to) return n
+      const fx = typeof rate === 'number' && Number.isFinite(rate) && rate > 0 ? rate : DEFAULT_USD_TO_CNY
+      return from === 'USD' ? n * fx : n / fx
+    }
+
+    function formatPriceUnit(value, converted) {
+      const n = Number(value)
+      if (!Number.isFinite(n) || n < 0) return null
+      if (!converted) return Number(n.toFixed(4)).toString()
+      if (n === 0) return '0'
+      if (n >= 0.1) return Number(n.toFixed(2)).toString()
+      if (n >= 0.01) return Number(n.toFixed(3)).toString()
+      return Number(n.toFixed(4)).toString()
+    }
+
+    function formatModelPriceLine(price, t, displayCurrency, rate) {
+      if (!price || typeof price !== 'object') return null
+      const nativeCurrency = price.currency === 'CNY' ? 'CNY' : 'USD'
+      const targetCurrency = displayCurrency === 'CNY' || displayCurrency === 'USD' ? displayCurrency : nativeCurrency
+      const converted = nativeCurrency !== targetCurrency
+      const fmtVal = raw => {
+        const val = convertPriceUnit(raw, nativeCurrency, targetCurrency, rate)
+        return val === null ? null : formatPriceUnit(val, converted)
+      }
+      const inp = fmtVal(price.input)
+      const hit = fmtVal(price.cacheHit)
+      const out = fmtVal(price.output)
+      if (inp === null || out === null) return null
+      const sym = targetCurrency === 'CNY' ? '¥' : '$'
+      const hitText = hit === null ? '—' : sym + hit
+      const off = price.offPeak && typeof price.offPeak === 'object' ? price.offPeak : null
+      const offInp = off ? fmtVal(off.input) : null
+      const offHit = off ? fmtVal(off.cacheHit) : null
+      const offOut = off ? fmtVal(off.output) : null
+      const hasValley = offInp !== null && offHit !== null && offOut !== null
+      const suffix = price.userPriced ? ` · ${t('priceSourceCustom')}` : price.providerPriced ? ` · ${t('priceSourceProvider')}` : ''
+      const missLabel = t('priceRowMiss')
+      const hitLabel = t('priceRowHit')
+      const outLabel = t('priceRowOut')
+      if (hasValley) {
+        const vLabel = t('priceRowValley')
+        const pLabel = t('priceRowPeak')
+        const lines = [
+          `${pLabel} · ${missLabel} ${sym}${inp} · ${hitLabel} ${hitText} · ${outLabel} ${sym}${out}`,
+          `${vLabel} · ${missLabel} ${sym}${offInp} · ${hitLabel} ${sym}${offHit} · ${outLabel} ${sym}${offOut}`,
+        ]
+        const title = `${t('priceInputMiss')} / ${t('priceInputHit')} / ${t('priceOutput')} (${t('pricePerMillion')}): ${pLabel} ${sym}${inp} / ${sym}${hit} / ${sym}${out} · ${vLabel} ${sym}${offInp} / ${sym}${offHit} / ${sym}${offOut}${suffix}`
+        return { text: lines.join('\n'), lines, title }
+      }
+      const line = `${missLabel} ${sym}${inp} · ${hitLabel} ${hitText} · ${outLabel} ${sym}${out}`
+      const title = `${t('priceInputMiss')} ${sym}${inp} · ${t('priceInputHit')} ${hitText} · ${t('priceOutput')} ${sym}${out} (${t('pricePerMillion')})${suffix}`
+      return { text: line, lines: [line], title }
+    }
+
+    function enrichUsageView(usageDoc, pricingDoc, userPrices, displayCurrency) {
       if (!usageDoc || typeof usageDoc !== 'object') return null
-      const { rate, map, aliases } = resolvePricingLookup(pricingDoc)
-      const symbol = rate !== null ? '¥' : '$'
-      const mult = rate !== null ? rate : 1
-      const cnyToDisplay = raw => (rate !== null ? raw : raw / 6.79)
-      const usdToDisplay = raw => raw * mult
+      const lookup = resolvePricingLookup(pricingDoc, userPrices)
+      const { rate, map } = lookup
+      const modelsById = new Map((pricingDoc?.providerModels || []).map(m => [m.id, m]))
+      const effectiveRate = rate !== null ? rate : DEFAULT_USD_TO_CNY
+      const targetCurrency = displayCurrency === 'CNY' || displayCurrency === 'USD'
+        ? displayCurrency
+        : (rate !== null ? 'CNY' : 'USD')
+      const symbol = targetCurrency === 'CNY' ? '¥' : '$'
+      const cnyToDisplay = raw => (targetCurrency === 'CNY' ? raw : raw / effectiveRate)
+      const usdToDisplay = raw => (targetCurrency === 'CNY' ? raw * effectiveRate : raw)
       const enrichBucket = b => {
         const tokens = typeof b?.tokens === 'number' && Number.isFinite(b.tokens) ? b.tokens : 0
         const rawIn = Number(b?.input) || 0
@@ -1375,12 +1880,12 @@ window.__ModuleLoader__.load({
             const cr = Number(m?.cacheRead) || 0
             const cw = Number(m?.cacheWrite) || 0
             const out = Number(m?.output) || 0
-            const p = lookupModelPrice(map, modelId, aliases)
+            const p = providerPrice(lookup, usageDoc.providerId, modelsById.get(modelId) || { id: modelId })
             if (p) {
               const cwPrice = typeof p.cacheWrite === 'number' && Number.isFinite(p.cacheWrite) ? p.cacheWrite : (Number(p.input) || 0)
               const conv = p.currency === 'CNY' ? cnyToDisplay : usdToDisplay
               missCost += conv((inp * (Number(p.input) || 0)) / 1e6)
-              hitCost += conv((cr * (Number(p.cacheHit) || 0) + cw * cwPrice) / 1e6)
+              hitCost += conv((cr * (p.cacheHit ?? p.input) + cw * cwPrice) / 1e6)
               outputCost += conv((out * (Number(p.output) || 0)) / 1e6)
             } else if (typeof m?.costUsd === 'number' && Number.isFinite(m.costUsd) && m.costUsd > 0) {
               addFallbackCost(m.costUsd, inp, cr, cw, out)
@@ -1454,6 +1959,8 @@ window.__ModuleLoader__.load({
       providerId,
       usageState,
       pricingDoc,
+      userPrices,
+      displayCurrency,
       rangeMode,
       metricMode,
       onSelectRange,
@@ -1467,7 +1974,7 @@ window.__ModuleLoader__.load({
         setHoveredIdx(null)
       }, [providerId, rangeMode, metricMode])
       const view = usageState?.providerId === providerId && usageState.data
-        ? enrichUsageView(usageState.data, pricingDoc)
+        ? enrichUsageView(usageState.data, pricingDoc, userPrices, displayCurrency)
         : null
       const blankRow = (key, label) => ({
         key,
@@ -1749,11 +2256,16 @@ window.__ModuleLoader__.load({
         if (!win) return null
         const pct = Math.round((100 - win.usedPercent) * 10) / 10
         const remaining = formatTemplate(t('remainingPercent'), { value: formatPercent(pct, locale) })
+        const resetFormatted = formatResetTime(win.resetsAt, locale)
+        const resetText = resetFormatted ? formatTemplate(t('resetsAt'), { time: resetFormatted }) : null
         const danger = pct <= 10
         const warn = !danger && pct <= 25
         return h('div', { className: 'dmh-quota-row', key },
           h('div', { className: 'dmh-quota-row-top' },
-            h('span', { className: 'dmh-quota-row-label' }, label),
+            h('span', { className: 'dmh-quota-row-label-wrap' },
+              h('span', { className: 'dmh-quota-row-label' }, label),
+              resetText ? h('span', { className: 'dmh-quota-reset' }, resetText) : null
+            ),
             h('span', { className: 'dmh-quota-row-value' }, remaining)
           ),
           h('div', {
@@ -2040,6 +2552,233 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function ModelPriceEditor({
+      groups,
+      initialProviderId,
+      initialModelId,
+      pricingDoc,
+      userPrices,
+      onSave,
+      onCancel,
+      t,
+    }) {
+      const lookup = resolvePricingLookup(pricingDoc, userPrices)
+      const modelOptions = []
+      const safeGroups = Array.isArray(groups) ? groups : []
+      for (const g of safeGroups) {
+        if (!g || !Array.isArray(g.models) || g.models.length === 0) continue
+        modelOptions.push({
+          providerId: g.id,
+          providerName: g.name || g.id,
+          models: g.models.filter(m => m && m.id),
+        })
+      }
+      const optionId = (provider, id) => JSON.stringify([provider, id])
+      const initGroup = modelOptions.find(g => g.providerId === initialProviderId) || modelOptions[0]
+      const initModel = initGroup?.models.find(m => m.id === initialModelId) || initGroup?.models[0]
+      const [chosen, setSelection] = React.useState(null)
+      const selection = chosen || optionId(initGroup?.providerId, initModel?.id)
+      const [provider, selectedId] = JSON.parse(selection)
+      const priceFor = value => {
+        const [pid, id] = JSON.parse(value)
+        const model = modelOptions.find(g => g.providerId === pid)?.models.find(m => m.id === id)
+        return model ? providerPrice(lookup, pid, model) : null
+      }
+      const seedDraft = value => {
+        const current = priceFor(value)
+        const off = current?.offPeak && typeof current.offPeak === 'object' ? current.offPeak : null
+        const fmt = v => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? String(Number(v.toFixed(4))) : '')
+        return {
+          currency: current?.currency === 'USD' ? 'USD' : 'CNY',
+          hasOffPeak: Boolean(off),
+          input: fmt(current?.input),
+          cacheHit: fmt(current?.cacheHit),
+          output: fmt(current?.output),
+          offInput: fmt(off?.input),
+          offCacheHit: fmt(off?.cacheHit),
+          offOutput: fmt(off?.output),
+        }
+      }
+
+      const [draft, setDraft] = React.useState(() => seedDraft(selection))
+      const [errKey, setErrKey] = React.useState(null)
+
+      const handleSelectModel = nextId => {
+        setSelection(nextId)
+        setDraft(seedDraft(nextId))
+        setErrKey(null)
+      }
+
+      const storageKey = selectedId?.trim().toLowerCase()
+      const origin = 'direct:' + provider?.toLowerCase()
+      const safeUserPrices = Array.isArray(userPrices) ? userPrices : []
+      const matches = e => (e.origin === origin || e.origin === provider) && e.key?.toLowerCase() === storageKey
+      const hasCustom = safeUserPrices.some(matches)
+      const current = priceFor(selection)
+      const badgeLabel = current?.userPriced ? t('priceSourceCustom') : current?.providerPriced
+        ? t('priceSourceProvider') : current ? t('priceSourceCatalog') : t('priceSourceUnset')
+
+      const parseNum = raw => {
+        const text = String(raw ?? '').trim()
+        if (text === '') return null
+        const num = Number(text)
+        return Number.isFinite(num) && num >= 0 ? num : null
+      }
+
+      const handleSave = event => {
+        if (event && typeof event.preventDefault === 'function') event.preventDefault()
+        if (!storageKey) return
+        const input = parseNum(draft.input)
+        const cacheHit = parseNum(draft.cacheHit)
+        const output = parseNum(draft.output)
+        if (input === null || cacheHit === null || output === null) {
+          setErrKey('priceInvalidErr')
+          return
+        }
+        let offPeak
+        if (draft.hasOffPeak) {
+          const oi = parseNum(draft.offInput)
+          const oh = parseNum(draft.offCacheHit)
+          const oo = parseNum(draft.offOutput)
+          if (oi === null || oh === null || oo === null) {
+            setErrKey('priceInvalidErr')
+            return
+          }
+          offPeak = { input: oi, cacheHit: oh, output: oo }
+        }
+        const nextEntry = {
+          key: storageKey, origin,
+          currency: draft.currency === 'USD' ? 'USD' : 'CNY',
+          input,
+          cacheHit,
+          output,
+          ...(offPeak ? { offPeak } : {}),
+        }
+        const kept = safeUserPrices.filter(e => !matches(e))
+        onSave([...kept, nextEntry])
+      }
+
+      const handleReset = () => {
+        const kept = safeUserPrices.filter(e => !matches(e))
+        onSave(kept)
+      }
+
+      const curPos = draft.currency === 'USD' ? '1' : '0'
+      const updateField = (field, val) => {
+        setErrKey(null)
+        setDraft(prev => ({ ...prev, [field]: val }))
+      }
+
+      return h('form', { className: 'dmh-price-editor', onSubmit: handleSave },
+        h('div', { className: 'dmh-price-body' },
+          h('div', { className: 'dmh-price-field' },
+            h('div', { className: 'dmh-price-head-row' },
+              h('span', { className: 'dmh-price-label' }, t('priceEditorTitle')),
+              h('span', { className: 'dmh-price-badge', 'data-custom': hasCustom ? 'true' : undefined }, badgeLabel)
+            ),
+            h('select', {
+              className: 'dmh-price-select',
+              'aria-label': t('priceModelLabel'),
+              value: selection,
+              onChange: e => handleSelectModel(e.target.value),
+            },
+              modelOptions.map(group =>
+                h('optgroup', { key: group.providerId, label: group.providerName },
+                  group.models.map(m =>
+                    h('option', { key: `${group.providerId}:${m.id}`, value: optionId(group.providerId, m.id) },
+                      m.name && m.name !== m.id ? `${m.name} (${m.id})` : (m.name || m.id)
+                    )
+                  )
+                )
+              )
+            )
+          ),
+          h('div', { className: 'dmh-price-row-split' },
+            h('div', { className: 'dmh-usage-seg', 'data-count': '2', 'data-pos': curPos, role: 'group', 'aria-label': t('priceCurrencyLabel') },
+              h('span', { className: 'dmh-usage-seg-thumb', 'aria-hidden': 'true' }),
+              ['CNY', 'USD'].map(cur =>
+                h('button', {
+                  key: cur,
+                  type: 'button',
+                  className: 'dmh-usage-toggle',
+                  'data-active': draft.currency === cur ? 'true' : undefined,
+                  'aria-pressed': draft.currency === cur ? 'true' : 'false',
+                  onClick: () => updateField('currency', cur),
+                }, cur === 'CNY' ? 'CNY ¥' : 'USD $')
+              )
+            ),
+            h('label', { className: 'dmh-price-check-label' },
+              h('input', {
+                type: 'checkbox',
+                className: 'dmh-price-check',
+                checked: draft.hasOffPeak,
+                onChange: e => updateField('hasOffPeak', Boolean(e.target.checked)),
+              }),
+              h('span', null, t('pricePeakSplitLabel'))
+            )
+          ),
+          h('div', { className: 'dmh-price-band' },
+            h('div', { className: 'dmh-price-band-title' }, draft.hasOffPeak ? t('pricePeakBand') : t('priceFlatBand')),
+            h('div', { className: 'dmh-price-grid' },
+              [
+                ['input', t('priceInputMiss')],
+                ['cacheHit', t('priceInputHit')],
+                ['output', t('priceOutput')],
+              ].map(([field, label]) =>
+                h('label', { key: field, className: 'dmh-price-input-group' },
+                  h('span', { className: 'dmh-price-input-label', title: label }, label),
+                  h('input', {
+                    type: 'number',
+                    step: 'any',
+                    min: '0',
+                    className: 'dmh-price-input',
+                    value: draft[field],
+                    placeholder: '0',
+                    onChange: e => updateField(field, e.target.value),
+                  })
+                )
+              )
+            )
+          ),
+          draft.hasOffPeak
+            ? h('div', { className: 'dmh-price-band' },
+              h('div', { className: 'dmh-price-band-title' }, t('priceOffPeakBand')),
+              h('div', { className: 'dmh-price-grid' },
+                [
+                  ['offInput', t('priceInputMiss')],
+                  ['offCacheHit', t('priceInputHit')],
+                  ['offOutput', t('priceOutput')],
+                ].map(([field, label]) =>
+                  h('label', { key: field, className: 'dmh-price-input-group' },
+                    h('span', { className: 'dmh-price-input-label', title: label }, label),
+                    h('input', {
+                      type: 'number',
+                      step: 'any',
+                      min: '0',
+                      className: 'dmh-price-input',
+                      value: draft[field],
+                      placeholder: '0',
+                      onChange: e => updateField(field, e.target.value),
+                    })
+                  )
+                )
+              )
+            )
+            : null,
+          errKey ? h('p', { className: 'dmh-price-err', role: 'alert' }, t(errKey)) : null
+        ),
+        h('div', { className: 'dmh-price-footer' },
+          hasCustom
+            ? h('button', { type: 'button', className: 'dmh-btn', onClick: handleReset }, t('priceReset'))
+            : null,
+          h('div', { className: 'dmh-price-footer-right' },
+            h('button', { type: 'button', className: 'dmh-btn', onClick: onCancel }, t('cancel')),
+            h('button', { type: 'submit', className: 'dmh-btn dmh-btn-primary', disabled: !selectedId }, t('priceSave'))
+          )
+        )
+      )
+    }
+
     // useSyncExternalStore compares snapshots by identity, including on subagent seats.
     const EMPTY_DIR_SNAPSHOT = Object.freeze({
       groups: Object.freeze([]),
@@ -2102,7 +2841,13 @@ window.__ModuleLoader__.load({
       const usageInFlight = injectedUsageInFlight ?? new Map()
 
       return function HubSeat({ locked, sid, dir, t: propT }) {
-        const t = typeof propT === 'function' ? propT : fallbackT
+        const slotT = typeof propT === 'function' ? propT : fallbackT
+        const [langOverride, setLangOverride] = React.useState(() => readStoredLocale())
+        const t = React.useCallback(key => {
+          if (langOverride === 'zh') return dictionaries.zh[key] ?? dictionaries.en[key] ?? slotT(key)
+          if (langOverride === 'en') return dictionaries.en[key] ?? slotT(key)
+          return slotT(key)
+        }, [langOverride, slotT])
         const store = dir?.store
         const subscribeStore = React.useCallback(
           cb => (store?.subscribe ? store.subscribe(cb) : () => {}),
@@ -2115,6 +2860,7 @@ window.__ModuleLoader__.load({
         const snap = React.useSyncExternalStore(subscribeStore, getSnapshot, getSnapshot)
 
         const [open, setOpen] = React.useState(false)
+        const [priceEditorOpen, setPriceEditorOpen] = React.useState(false)
         const [draftProviderId, setDraftProviderId] = React.useState(null)
         const [draftModelId, setDraftModelId] = React.useState(null)
         const [draftEffort, setDraftEffort] = React.useState(undefined)
@@ -2124,6 +2870,8 @@ window.__ModuleLoader__.load({
         const [usageRange, setUsageRange] = React.useState('7d')
         const [usageMetric, setUsageMetric] = React.useState('tokens')
         const [pricingDoc, setPricingDoc] = React.useState(null)
+        const [userPrices, setUserPrices] = React.useState(() => readUserPrices())
+        const [displayCurrency, setDisplayCurrency] = React.useState(() => readStoredCurrency())
         const [usageState, setUsageState] = React.useState({
           providerId: null,
           loading: false,
@@ -2393,6 +3141,7 @@ window.__ModuleLoader__.load({
           selectionRef.current = null
           abortQuota()
           setOpen(false)
+          setPriceEditorOpen(false)
           setSubmitting(false)
           setSubmitErrorKey(null)
           setQuery('')
@@ -2410,6 +3159,22 @@ window.__ModuleLoader__.load({
         }, [abortQuota])
 
         React.useEffect(() => {
+          if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined
+          const onStorage = ev => {
+            if (ev?.key === USER_PRICES_STORAGE_KEY) setUserPrices(readUserPrices())
+            else if (ev?.key === LOCALE_STORAGE_KEY) setLangOverride(readStoredLocale())
+            else if (ev?.key === CURRENCY_STORAGE_KEY) setDisplayCurrency(readStoredCurrency())
+          }
+          const onCurrencyPref = () => setDisplayCurrency(readStoredCurrency())
+          window.addEventListener('storage', onStorage)
+          window.addEventListener(CURRENCY_EVENT_NAME, onCurrencyPref)
+          return () => {
+            window.removeEventListener('storage', onStorage)
+            window.removeEventListener(CURRENCY_EVENT_NAME, onCurrencyPref)
+          }
+        }, [])
+
+        React.useEffect(() => {
           if (dir?.load) dir.load().catch(() => {})
         }, [dir, sid])
 
@@ -2425,6 +3190,7 @@ window.__ModuleLoader__.load({
           selectionRef.current = null
           abortQuota()
           setOpen(false)
+          setPriceEditorOpen(false)
           setQuery('')
           setSubmitting(false)
           setSubmitErrorKey(null)
@@ -2583,10 +3349,16 @@ window.__ModuleLoader__.load({
           setDraftProviderId(initial.providerId)
           setDraftModelId(initial.modelId)
           setDraftEffort(initial.effortId)
+          setPriceEditorOpen(false)
           setQuery('')
           setSubmitErrorKey(null)
           setOpen(true)
           if (dir.load) dir.load().catch(() => {})
+          if (typeof fetchBillingPricing === 'function') {
+            fetchBillingPricing().then(doc => {
+              if (mountedRef.current && doc) setPricingDoc(doc)
+            }).catch(() => {})
+          }
           loadQuota(initial.providerId, false)
           loadUsage(initial.providerId, false)
           prefetchQuotas(groups, initial.providerId)
@@ -2642,7 +3414,25 @@ window.__ModuleLoader__.load({
           }
         }
 
-        const locale = activeLocale()
+        const hostLocale = activeLocale()
+        const locale = langOverride || hostLocale
+        const isZh = typeof locale === 'string' && locale.toLowerCase().startsWith('zh')
+        const toggleLanguage = () => {
+          const next = isZh ? 'en' : 'zh'
+          setLangOverride(next)
+          writeStoredLocale(next)
+        }
+        const toggleCurrency = () => {
+          const next = displayCurrency === 'USD' ? 'CNY' : 'USD'
+          setDisplayCurrency(next)
+          writeStoredCurrency(next)
+        }
+        const saveUserPrices = nextEntries => {
+          writeUserPrices(nextEntries)
+          setUserPrices(readUserPrices())
+          setPriceEditorOpen(false)
+        }
+        const pricingLookup = resolvePricingLookup(pricingDoc, userPrices)
         const busy = submitting || snap.status === 'selecting' || Boolean(snap.pending)
 
         return h('div', { className: 'dmh-seat' },
@@ -2681,10 +3471,48 @@ window.__ModuleLoader__.load({
                   h('div', { className: 'dmh-header-actions' },
                     h('button', {
                       type: 'button',
+                      className: 'dmh-btn dmh-currency-btn',
+                      'data-currency': displayCurrency,
+                      'aria-label': t('toggleCurrencyAria'),
+                      title: t('toggleCurrencyAria'),
+                      onClick: toggleCurrency,
+                    },
+                      h('span', { className: 'dmh-lang-part', 'data-active': displayCurrency === 'CNY' ? 'true' : undefined }, 'CNY'),
+                      h('span', { className: 'dmh-lang-sep', 'aria-hidden': 'true' }, '/'),
+                      h('span', { className: 'dmh-lang-part', 'data-active': displayCurrency === 'USD' ? 'true' : undefined }, 'USD')
+                    ),
+                    h('button', {
+                      type: 'button',
+                      className: 'dmh-btn dmh-lang-btn',
+                      'data-lang': isZh ? 'zh' : 'en',
+                      'aria-label': t('toggleLangAria'),
+                      title: t('toggleLangAria'),
+                      onClick: toggleLanguage,
+                    },
+                      h('span', { className: 'dmh-lang-part', 'data-active': isZh ? 'true' : undefined }, 'ZH'),
+                      h('span', { className: 'dmh-lang-sep', 'aria-hidden': 'true' }, '/'),
+                      h('span', { className: 'dmh-lang-part', 'data-active': !isZh ? 'true' : undefined }, 'EN')
+                    ),
+                    h('button', {
+                      type: 'button',
+                      className: 'dmh-icon-btn dmh-square-btn',
+                      'aria-label': t('editPriceAria'),
+                      title: t('editPriceAria'),
+                      'aria-pressed': priceEditorOpen ? 'true' : 'false',
+                      'data-active': priceEditorOpen ? 'true' : undefined,
+                      onClick: () => setPriceEditorOpen(prev => !prev),
+                    }, h(PriceEditIcon)),
+                    h('button', {
+                      type: 'button',
                       className: 'dmh-btn',
                       disabled: snap.status === 'loading',
                       onClick: () => {
                         if (dir.load) dir.load().catch(() => {})
+                        if (typeof fetchBillingPricing === 'function') {
+                          fetchBillingPricing(true).then(doc => {
+                            if (mountedRef.current && doc) setPricingDoc(doc)
+                          }).catch(() => {})
+                        }
                         if (draftProviderId) {
                           loadQuota(draftProviderId, true)
                           loadUsage(draftProviderId, true)
@@ -2699,7 +3527,18 @@ window.__ModuleLoader__.load({
                     }, '×')
                   )
                 ),
-                h('div', { className: 'dmh-panes' },
+                priceEditorOpen
+                  ? h(ModelPriceEditor, {
+                    groups,
+                    initialProviderId: selectedGroup?.id ?? null,
+                    initialModelId: draftModelId,
+                    pricingDoc,
+                    userPrices,
+                    onSave: saveUserPrices,
+                    onCancel: () => setPriceEditorOpen(false),
+                    t,
+                  })
+                  : h('div', { className: 'dmh-panes' },
                   h('div', {
                     className: 'dmh-rail',
                     role: 'listbox',
@@ -2792,12 +3631,14 @@ window.__ModuleLoader__.load({
                             : filteredModels.map(model => {
                               const isCurrent = currentGroup === selectedGroup && currentModel === model
                               const isDraft = draftModelId === model.id
+                              const modelPrice = providerPrice(pricingLookup, selectedGroup.id, model)
+                              const priceSummary = formatModelPriceLine(modelPrice, t, displayCurrency, pricingLookup.rate)
                               return h('button', {
                                 key: model.id,
                                 type: 'button',
                                 role: 'option',
                                 className: 'dmh-model',
-                                title: [model.name, model.id !== model.name && model.id, model.description].filter(Boolean).join(' · '),
+                                title: [model.name, model.id !== model.name && model.id, priceSummary?.title, model.description].filter(Boolean).join(' · '),
                                 'aria-selected': isDraft ? 'true' : 'false',
                                 'data-draft': isDraft ? 'true' : undefined,
                                 disabled: busy || locked,
@@ -2808,6 +3649,12 @@ window.__ModuleLoader__.load({
                                     h('span', { className: 'dmh-model-name' }, model.name || model.id),
                                     model.name && model.name !== model.id ? h('span', { className: 'dmh-model-id' }, model.id) : null
                                   ),
+                                  priceSummary
+                                    ? h('span', {
+                                      className: 'dmh-model-price',
+                                      'data-custom': modelPrice?.userPriced ? 'true' : undefined,
+                                    }, ...priceSummary.lines.map((line, i) => h('span', { key: i, className: 'dmh-model-price-line' }, line)))
+                                    : null,
                                   model.description
                                     ? h('span', { className: 'dmh-model-desc' }, model.description)
                                     : null
@@ -2821,16 +3668,18 @@ window.__ModuleLoader__.load({
                     )
                   )
                 ),
-                h('footer', { className: 'dmh-footer' },
-                  h(EffortSlider, {
-                    model: selectedModel,
-                    value: draftEffort,
-                    onChange: next => commit(draftModelId, next),
-                    disabled: Boolean(locked) || busy || !selectedModel,
-                    t,
-                  }),
-                  submitErrorKey ? h('p', { className: 'dmh-submit-err', role: 'alert' }, t(submitErrorKey)) : null
-                )
+                !priceEditorOpen
+                  ? h('footer', { className: 'dmh-footer' },
+                    h(EffortSlider, {
+                      model: selectedModel,
+                      value: draftEffort,
+                      onChange: next => commit(draftModelId, next),
+                      disabled: Boolean(locked) || busy || !selectedModel,
+                      t,
+                    }),
+                    submitErrorKey ? h('p', { className: 'dmh-submit-err', role: 'alert' }, t(submitErrorKey)) : null
+                  )
+                  : null
               ),
               withSidePanel ? h('aside', { className: 'dmh-quota-col', key: selectedGroup?.id, 'aria-label': t('quotaTitle') },
                 h(UsageChartPanel, {
@@ -2838,7 +3687,9 @@ window.__ModuleLoader__.load({
                   usageState: usageState.providerId === (selectedGroup?.id ?? null)
                     ? usageState
                     : { providerId: selectedGroup?.id ?? null, loading: false, data: null },
-                  pricingDoc,
+                  pricingDoc: { ...pricingDoc, providerModels: groupModels },
+                  userPrices,
+                  displayCurrency,
                   rangeMode: usageRange,
                   metricMode: usageMetric,
                   onSelectRange: setUsageRange,
@@ -2898,7 +3749,7 @@ window.__ModuleLoader__.load({
       const quotaInFlight = new Map()
       const usageCache = new Map()
       const usageInFlight = new Map()
-      const routeProbeState = { billingDisabledUntil: 0, statsDisabledUntil: 0, pricingDoc: null, pricingFetchedAt: 0, pricingInFlight: null }
+      const routeProbeState = { billingDisabledUntil: 0, statsDisabledUntil: 0, pricingDoc: null, pricingFetchedAt: 0, pricingFailedUntil: 0, pricingInFlight: null }
 
       ctx.effect(() => {
         const onCred = () => {
@@ -2909,6 +3760,8 @@ window.__ModuleLoader__.load({
           quotaCache.clear()
           routeProbeState.billingDisabledUntil = 0
           routeProbeState.statsDisabledUntil = 0
+          routeProbeState.pricingFetchedAt = 0
+          routeProbeState.pricingFailedUntil = 0
           for (const fn of resetListeners) fn()
         }
         const off1 = ctx.remote?.$on?.('credentials/record-updated', onCred)
@@ -3146,26 +3999,45 @@ window.__ModuleLoader__.load({
         return { ok: false, error: { code: res?.error?.code || 'UNAVAILABLE', message: 'Unavailable', details: {} } }
       }
 
-      const fetchBillingPricing = async () => {
-        if (typeof fetch !== 'function') return null
+      const fetchBillingPricing = async force => {
         const now = Date.now()
-        if (routeProbeState.pricingDoc && now - routeProbeState.pricingFetchedAt < 300000) {
+        if (!force && routeProbeState.pricingDoc && now - routeProbeState.pricingFetchedAt < 300000) {
           return routeProbeState.pricingDoc
         }
-        if (now < routeProbeState.billingDisabledUntil) return null
-        if (routeProbeState.pricingInFlight) return routeProbeState.pricingInFlight
+        if (!force && !routeProbeState.pricingDoc && now < routeProbeState.pricingFailedUntil) {
+          return null
+        }
+        if (!force && routeProbeState.pricingInFlight) return routeProbeState.pricingInFlight
         const origin = typeof window !== 'undefined' && window.location?.origin ? window.location.origin : ''
-        const task = fetchJsonSafe(`${origin}/api/billing/pricing`, undefined).then(({ status, doc }) => {
-          if (status === 404) {
-            routeProbeState.billingDisabledUntil = Date.now() + 300000
+        const hubTask = ctx.connection?.rpc?.call
+          ? ctx.connection.rpc.call('/api', 'dsh-model-hub/pricing', force ? { force: true } : {}).catch(() => null)
+          : Promise.resolve(null)
+        const billingTask = typeof fetch === 'function' && (force || now >= routeProbeState.billingDisabledUntil)
+          ? fetchJsonSafe(`${origin}/api/billing/pricing`, undefined).then(({ status, doc }) => {
+            if (status === 404) {
+              routeProbeState.billingDisabledUntil = Date.now() + 300000
+              return null
+            }
+            return doc && typeof doc === 'object' ? doc : null
+          })
+          : Promise.resolve(null)
+        const task = Promise.all([hubTask, billingTask]).then(([hubRes, billingDoc]) => {
+          const hubDoc = hubRes?.ok === true && hubRes.value && typeof hubRes.value === 'object' ? hubRes.value : null
+          if (!hubDoc && !billingDoc) {
+            routeProbeState.pricingFailedUntil = Date.now() + 60000
             return null
           }
-          if (doc && typeof doc === 'object') {
-            routeProbeState.pricingDoc = doc
-            routeProbeState.pricingFetchedAt = Date.now()
-            return doc
+          const merged = {
+            ...(billingDoc || {}),
+            ...(hubDoc?.source === 'live' ? { source: 'live' } : {}),
+            ...(hubDoc?.providerPrices ? { providerPrices: hubDoc.providerPrices } : {}),
+            ...(hubDoc?.prices && Object.keys(hubDoc.prices).length > 0 ? { livePrices: hubDoc.prices } : {}),
+            ...(typeof hubDoc?.rate === 'number' && hubDoc.rate > 0 ? { rate: hubDoc.rate } : {}),
           }
-          return null
+          routeProbeState.pricingFailedUntil = 0
+          routeProbeState.pricingDoc = merged
+          routeProbeState.pricingFetchedAt = Date.now()
+          return merged
         }).finally(() => {
           if (routeProbeState.pricingInFlight === task) routeProbeState.pricingInFlight = null
         })
@@ -3220,7 +4092,7 @@ window.__ModuleLoader__.load({
     exports.inject = inject
     exports.apply = apply
     exports.__internals = {
-      QuotaPanel, UsageChartPanel, hasQuotaData, pickerPosition,
+      QuotaPanel, UsageChartPanel, ModelPriceEditor, hasQuotaData, pickerPosition,
       NS,
       SLOT_NAME,
       SLOT_PRIORITY,
@@ -3231,6 +4103,13 @@ window.__ModuleLoader__.load({
       formatDecimalTwoPlaces,
       formatCompactTokens,
       formatCompactCost,
+      formatModelPriceLine,
+      resolvePricingLookup,
+      lookupModelPrice,
+      providerPrice,
+      resolvePriceStorageKey,
+      readUserPrices,
+      writeUserPrices,
       enrichUsageView,
       extraEffortTone,
       normalizeCodexUsage,

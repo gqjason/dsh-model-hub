@@ -65,7 +65,7 @@ function svg(name, width, height, limit) {
 try {
   const manifest = JSON.parse(text('package.json'))
   assert.equal(manifest.name, pkg)
-  assert.equal(manifest.version, '1.0.0')
+  assert.equal(manifest.version, '1.1.0')
   assert.equal(manifest.private, undefined)
   assert.equal(manifest.type, 'module')
   assert.equal(manifest.main, './index.js')

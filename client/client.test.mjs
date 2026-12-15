@@ -549,6 +549,22 @@ for (const cls of cssClasses) {
   assert.equal(byClass(wallet, 'dmh-quota-row-value')[0].children[0], '0.00')
   assert.equal(byClass(wallet, 'dmh-quota-wallet')[0].children[0], 'CNY 105.29')
   assert.equal(money.data.balances[0].balance, '105.285')
+
+  // Reset timestamp rendered right after 5h/weekly label in smaller, lighter caption text
+  const resetTs = Math.floor(Date.now() / 1000) + 7200
+  const withReset = render(state({
+    windows: [
+      { usedPercent: 87.7, windowSeconds: 18000, resetsAt: resetTs },
+      { usedPercent: 57.7, windowSeconds: 604800 },
+    ],
+  }))
+  const labelWraps = byClass(withReset, 'dmh-quota-row-label-wrap')
+  assert.equal(labelWraps.length, 2)
+  assert.equal(labelWraps[0].children[0].props.className, 'dmh-quota-row-label')
+  assert.equal(labelWraps[0].children[1].props.className, 'dmh-quota-reset')
+  assert.match(labelWraps[0].children[1].children[0], /^重置于 /)
+  assert.equal(labelWraps[1].children[1], null)
+  assert.match(CSS_TEXT, /\.dmh-quota-reset\{[^}]*font-size:10px;[^}]*color:var\(--dsw-alias-label-caption\)/)
 }
 
 // 4. Effort snapping & DeepSeek off/low/high/max rules
@@ -739,7 +755,11 @@ for (const cls of cssClasses) {
   assert.match(CSS_TEXT, /\.dmh-picker-card\{[^}]*grid-column:1;/)
   assert.doesNotMatch(CSS_TEXT, /\.dmh-footer\{[^}]*grid-column:1 \/ -1/, 'Footer/slider must stay inside left 360px picker card')
   assert.match(CSS_TEXT, /\.dmh-panes\{[^}]*grid-template-columns:32% minmax\(0,1fr\);/)
-  assert.match(CSS_TEXT, /\.dmh-rail\{[^}]*overflow-y:auto/)
+  assert.match(CSS_TEXT, /\.dmh-rail\{[^}]*background:var\(--dmh-surface-subtle\);[^}]*overflow-y:auto/)
+  assert.match(CSS_TEXT, /\.dmh-header\{[^}]*background:var\(--dmh-surface-subtle\)/)
+  assert.match(CSS_TEXT, /\.dmh-footer\{[^}]*background:var\(--dmh-surface-subtle\)/)
+  assert.match(CSS_TEXT, /\.dmh-search-input\{[^}]*background:var\(--dmh-surface-subtle\)/)
+  assert.match(CSS_TEXT, /\.dmh-usage-seg\{[^}]*background:var\(--dmh-surface-subtle\)/)
   assert.match(CSS_TEXT, /\.dmh-effort-extras\{[^}]*overflow-x:auto/)
   assert.ok(/\.dmh-quota-head \.dmh-btn\{[^}]*white-space:nowrap/.test(CSS_TEXT), 'Quota refresh button must stay single-line')
   assert.ok(!/\.dmh-quota-title\{[^}]*text-overflow:ellipsis/.test(CSS_TEXT), 'Quota title must not truncate with ellipsis')
@@ -1499,4 +1519,400 @@ for (const cls of cssClasses) {
   assert.ok(Math.abs(cnyItem.total7dCost - 1) < 1e-9, 'CNY catalog price must not be multiplied by USD/CNY rate')
 }
 
+// 10. Header ZH/EN toggle, square price-editor button, model list price row, and user price overrides
+{
+  const {
+    formatModelPriceLine,
+    resolvePriceStorageKey,
+    readUserPrices,
+    writeUserPrices,
+    enrichUsageView,
+    ModelPriceEditor,
+    CSS_TEXT,
+    dictionaries,
+    createHubSeat,
+  } = mod.__internals
+
+  assert.match(CSS_TEXT, /\.dmh-dialog \.dmh-square-btn\{[^}]*width:24px;[^}]*height:24px/)
+  assert.match(CSS_TEXT, /\.dmh-model-price\{[^}]*font-size:10px;[^}]*color:var\(--dsw-alias-label-caption\)/)
+
+  const zhFlat = formatModelPriceLine({ currency: 'USD', input: 1.5, cacheHit: 0.075, output: 7.5 }, k => dictionaries.zh[k] ?? k)
+  assert.deepEqual([...zhFlat.lines], ['未命中 $1.5 · 命中 $0.075 · 输出 $7.5'])
+  assert.equal(zhFlat.text, '未命中 $1.5 · 命中 $0.075 · 输出 $7.5')
+  const enFlat = formatModelPriceLine({ currency: 'USD', input: 1.5, cacheHit: 0.075, output: 7.5 }, k => dictionaries.en[k] ?? k)
+  assert.deepEqual([...enFlat.lines], ['In $1.5 · Hit $0.075 · Out $7.5'])
+  assert.equal(enFlat.text, 'In $1.5 · Hit $0.075 · Out $7.5')
+
+  const zhPeak = formatModelPriceLine({
+    currency: 'CNY',
+    input: 2,
+    cacheHit: 0.04,
+    output: 8,
+    offPeak: { input: 1, cacheHit: 0.02, output: 4 },
+  }, k => dictionaries.zh[k] ?? k)
+  assert.deepEqual([...zhPeak.lines], [
+    '峰 · 未命中 ¥2 · 命中 ¥0.04 · 输出 ¥8',
+    '谷 · 未命中 ¥1 · 命中 ¥0.02 · 输出 ¥4',
+  ])
+  const enPeak = formatModelPriceLine({
+    currency: 'CNY',
+    input: 2,
+    cacheHit: 0.04,
+    output: 8,
+    offPeak: { input: 1, cacheHit: 0.02, output: 4 },
+  }, k => dictionaries.en[k] ?? k)
+  assert.deepEqual([...enPeak.lines], [
+    'Peak · In ¥2 · Hit ¥0.04 · Out ¥8',
+    'Off · In ¥1 · Hit ¥0.02 · Out ¥4',
+  ])
+
+  // Mock localStorage to verify readUserPrices / writeUserPrices & HubSeat ZH/EN + price edit flow
+  const storageMap = new Map()
+  const prevStorage = globalThis.localStorage
+  globalThis.localStorage = {
+    getItem(k) { return storageMap.has(k) ? storageMap.get(k) : null },
+    setItem(k, v) { storageMap.set(k, String(v)) },
+    removeItem(k) { storageMap.delete(k) },
+  }
+  try {
+    let seatStates = []
+    let seatIdx = 0
+    const seatReact = {
+      Fragment: Symbol('Fragment'),
+      createElement(type, props, ...children) { return { type, props: props ?? {}, children } },
+      useSyncExternalStore(_sub, getSnap) { return getSnap() },
+      useState(init) {
+        const i = seatIdx++
+        if (!(i in seatStates)) seatStates[i] = typeof init === 'function' ? init() : init
+        return [seatStates[i], next => { seatStates[i] = typeof next === 'function' ? next(seatStates[i]) : next }]
+      },
+      useRef(init) { return { current: init } },
+      useEffect() {},
+      useCallback(fn) { return fn },
+      useId() { return 'dmh-hdr-id' },
+    }
+    const hdrCtx = vm.createContext({
+      window: { __ModuleLoader__: { load(entry) { hdrEntry = entry } } },
+      console, setTimeout, clearTimeout, queueMicrotask, AbortController,
+      localStorage: globalThis.localStorage,
+      Math, Number, String, Boolean, Array, Object, Map, Set, Date, JSON, Promise, Symbol, Intl,
+    })
+    let hdrEntry = null
+    vm.runInContext(source, hdrCtx)
+    const hdrMod = hdrEntry.factory(id => {
+      if (id === 'react') return seatReact
+      throw new Error(`Unexpected require: ${id}`)
+    })
+
+    hdrMod.__internals.writeUserPrices([{ key: 'gemini-4-hydrogen', currency: 'USD', input: 2, cacheHit: 0.2, output: 10 }])
+    const loaded = hdrMod.__internals.readUserPrices()
+    assert.equal(loaded.length, 1)
+    assert.equal(loaded[0].output, 10)
+    assert.equal(resolvePriceStorageKey('deepseek-flash', new Map([['deepseek-flash', 'flash']]), new Map()), 'flash')
+
+    const customEnriched = enrichUsageView({
+      providerId: 'antigravity',
+      hasAnyUsage: true,
+      days: [{ key: '2026-12-15', label: '12/15', tokens: 1_000_000, costUsd: 0, models: { 'gemini-4-hydrogen': { input: 1_000_000, cacheRead: 0, cacheWrite: 0, output: 0, costUsd: 0 } } }],
+      hours: [],
+    }, { rate: 7 }, loaded)
+    assert.ok(Math.abs(customEnriched.total7dCost - 14) < 1e-9, `Expected custom price ¥14, got ${customEnriched.total7dCost}`)
+
+    storageMap.clear()
+
+    const SeatComp = hdrMod.__internals.createHubSeat({
+      activeLocale: () => 'zh-CN',
+      fallbackT: k => dictionaries.zh[k] ?? k,
+    })
+    const dirSnapHdr = {
+      status: 'ready',
+      failures: [],
+      current: { provider: 'antigravity', model: 'gemini-4-hydrogen', reasoningEffort: 'high' },
+      groups: [
+        { id: 'antigravity', name: 'Antigravity', models: [{ id: 'gemini-4-hydrogen', name: 'Gemini 4 Hydrogen' }] },
+        { id: 'deepseek-account', name: 'DeepSeek Account', models: [{ id: 'deepseek-chat', name: 'DeepSeek-V4.1-Flash' }] },
+      ],
+    }
+    const dirHdr = { store: { subscribe: () => () => {}, getSnapshot: () => dirSnapHdr }, load: async () => {}, select: async () => ({ ok: true }) }
+    const expandSeat = node => {
+      if (!node || typeof node !== 'object') return node
+      if (Array.isArray(node)) return node.map(expandSeat)
+      if (typeof node.type === 'function') return expandSeat(node.type({ ...(node.props ?? {}), children: node.children }))
+      return { ...node, children: (node.children ?? []).map(expandSeat) }
+    }
+    const renderSeatNow = () => {
+      seatIdx = 0
+      return expandSeat(SeatComp({ locked: false, sid: 's-hdr', dir: dirHdr, t: k => dictionaries.zh[k] ?? k }))
+    }
+    const findSeat = (node, pred, acc = []) => {
+      if (!node || typeof node !== 'object') return acc
+      if (Array.isArray(node)) { node.forEach(c => findSeat(c, pred, acc)); return acc }
+      if (pred(node)) acc.push(node)
+      if (node.children) findSeat(node.children, pred, acc)
+      return acc
+    }
+    const seatText = node => {
+      if (typeof node === 'string' || typeof node === 'number') return String(node)
+      if (Array.isArray(node)) return node.map(seatText).join('')
+      if (node && typeof node === 'object' && node.children) return node.children.map(seatText).join('')
+      return ''
+    }
+
+    const closed = renderSeatNow()
+    findSeat(closed, n => n.type === 'button' && n.props.className === 'dmh-trigger')[0].props.onClick()
+    const openedZh = renderSeatNow()
+
+    const headerActions = findSeat(openedZh, n => n.props?.className === 'dmh-header-actions')[0]
+    const btnClasses = headerActions.children.filter(Boolean).map(b => b.props.className)
+    assert.deepEqual(btnClasses, ['dmh-btn dmh-currency-btn', 'dmh-btn dmh-lang-btn', 'dmh-icon-btn dmh-square-btn', 'dmh-btn', 'dmh-icon-btn'], 'CNY/USD, ZH/EN and square price-edit buttons must sit left of Refresh')
+
+    // Default display currency is CNY -> USD model prices convert via fallback rate 6.79.
+    // Gemini has no official time-of-day peak/off-peak tiers, so it stays single-line.
+    const priceRowsZhCny = findSeat(openedZh, n => n.props?.className === 'dmh-model-price')
+    assert.equal(priceRowsZhCny.length, 1)
+    assert.deepEqual(
+      findSeat(priceRowsZhCny[0], n => n.props?.className === 'dmh-model-price-line').map(seatText),
+      ['未命中 ¥10.19 · 命中 ¥0.51 · 输出 ¥50.92'],
+    )
+
+    // DeepSeek Account model ids are deepseek-chat / deepseek-reasoner; they must resolve to
+    // official CNY peak/off-peak prices and render two rows.
+    findSeat(openedZh, n => n.type === 'button' && n.props.className === 'dmh-provider')[1].props.onClick()
+    const openedDsZh = renderSeatNow()
+    assert.deepEqual(
+      findSeat(openedDsZh, n => n.props?.className === 'dmh-model-price-line').map(seatText),
+      ['峰 · 未命中 ¥2 · 命中 ¥0.04 · 输出 ¥8', '谷 · 未命中 ¥1 · 命中 ¥0.02 · 输出 ¥4'],
+    )
+
+    // Back to Antigravity for currency / language toggle checks
+    findSeat(openedDsZh, n => n.type === 'button' && n.props.className === 'dmh-provider')[0].props.onClick()
+    const openedZh2 = renderSeatNow()
+
+    // Click CNY/USD button -> switches to USD and persists dsh.ui-usage-billing.currency
+    findSeat(openedZh2, n => n.props?.className === 'dmh-btn dmh-currency-btn')[0].props.onClick()
+    assert.equal(storageMap.get('dsh.ui-usage-billing.currency'), 'usd')
+    const openedZhUsd = renderSeatNow()
+    assert.deepEqual(
+      findSeat(openedZhUsd, n => n.props?.className === 'dmh-model-price-line').map(seatText),
+      ['未命中 $1.5 · 命中 $0.075 · 输出 $7.5'],
+    )
+
+    // Click ZH/EN button -> switches to EN
+    findSeat(openedZhUsd, n => n.props?.className === 'dmh-btn dmh-lang-btn')[0].props.onClick()
+    const openedEn = renderSeatNow()
+    assert.deepEqual(
+      findSeat(openedEn, n => n.props?.className === 'dmh-model-price-line').map(seatText),
+      ['In $1.5 · Hit $0.075 · Out $7.5'],
+    )
+    assert.equal(seatText(findSeat(openedEn, n => n.props?.className === 'dmh-header-actions')[0].children[3]), 'Refresh')
+
+    // Click square button -> opens ModelPriceEditor
+    findSeat(openedEn, n => n.props?.className === 'dmh-icon-btn dmh-square-btn')[0].props.onClick()
+    const editorOpenTree = renderSeatNow()
+    assert.equal(findSeat(editorOpenTree, n => n.props?.className === 'dmh-price-editor').length, 1)
+    assert.equal(findSeat(editorOpenTree, n => n.props?.className === 'dmh-panes').length, 0)
+
+    // Test ModelPriceEditor save flow directly
+    let edStates = []
+    let edIdx = 0
+    let savedOut = null
+    const edReact = {
+      Fragment: Symbol('Fragment'),
+      createElement(type, props, ...children) { return { type, props: props ?? {}, children } },
+      useState(init) {
+        const i = edIdx++
+        if (!(i in edStates)) edStates[i] = typeof init === 'function' ? init() : init
+        return [edStates[i], next => { edStates[i] = typeof next === 'function' ? next(edStates[i]) : next }]
+      },
+    }
+    let edEntry = null
+    const edCtx = vm.createContext({
+      window: { __ModuleLoader__: { load(entry) { edEntry = entry } } },
+      console, Math, Number, String, Boolean, Array, Object, Map, Set, Date, JSON, Symbol,
+    })
+    vm.runInContext(source, edCtx)
+    const edMod = edEntry.factory(id => {
+      if (id === 'react') return edReact
+      throw new Error(`Unexpected require: ${id}`)
+    })
+    const renderEd = () => {
+      edIdx = 0
+      return expandSeat(edMod.__internals.ModelPriceEditor({
+        groups: dirSnapHdr.groups,
+        initialProviderId: 'deepseek-account',
+        initialModelId: 'deepseek-chat',
+        pricingDoc: null,
+        userPrices: [],
+        onSave: next => { savedOut = next },
+        onCancel: () => {},
+        t: k => dictionaries.zh[k] ?? k,
+      }))
+    }
+    const edTree1 = renderEd()
+    const numInputs = findSeat(edTree1, n => n.type === 'input' && n.props.className === 'dmh-price-input')
+    assert.equal(numInputs.length, 6, 'Peak-split model deepseek-flash must render 6 inputs (peak + off-peak)')
+    numInputs[2].props.onChange({ target: { value: '9.5' } })
+    const edTree2 = renderEd()
+    findSeat(edTree2, n => n.type === 'form' && n.props.className === 'dmh-price-editor')[0].props.onSubmit({ preventDefault() {} })
+    assert.equal(savedOut.length, 1)
+    assert.equal(savedOut[0].key, 'deepseek-chat')
+    assert.equal(savedOut[0].origin, 'direct:deepseek-account')
+    assert.equal(savedOut[0].output, 9.5)
+    assert.deepEqual({ ...savedOut[0].offPeak }, { input: 1, cacheHit: 0.02, output: 4 })
+  } finally {
+    if (prevStorage === undefined) delete globalThis.localStorage
+    else globalThis.localStorage = prevStorage
+  }
+}
+
+// 13. Official first-party prices are flat except DeepSeek's time-of-day peak/off-peak tiers.
+//     Aliased DeepSeek Account ids must still resolve to CNY peak/off-peak prices.
+{
+  const { resolvePricingLookup, lookupModelPrice, formatModelPriceLine } = mod.__internals
+  const officialLookup = resolvePricingLookup(
+    {
+      source: 'live',
+      rate: 6.79,
+      catalog: [
+        // Stale runtime catalog must not overwrite verified official rates when source === 'live'
+        { key: 'gemini-4-carbon', price: { currency: 'USD', input: 2, cacheHit: 0.2, output: 10 } },
+      ],
+      extraModels: [
+        // models.dev entries leaked for aliased DeepSeek keys must not strip CNY peak/off-peak tiers
+        { key: 'deepseek-flash', price: { input: 0.15, cacheHit: 0.003, output: 0.6 } },
+        { key: 'deepseek-v4.1-flash', price: { input: 0.15, cacheHit: 0.003, output: 0.6 } },
+        { key: 'deepseek-v4-pro', price: { input: 0.66, cacheHit: 0.022, output: 1.98 } },
+        { key: 'deepseek-chat', price: { input: 0.22, cacheHit: 0.007, output: 0.66 } },
+        { key: 'deepseek-reasoner', price: { input: 0.242, cacheHit: 0.0077, output: 0.726 } },
+      ],
+      prices: {
+        // Un-banded OpenRouter hints must not drop verified offPeak tiers or CNY native prices
+        flash: { input: 0.09, cacheHit: 0.009, output: 0.18 },
+        'claude-opus-5-5': { input: 4, cacheHit: 0.2, output: 20 },
+      },
+      livePrices: {
+        'gpt-6.3-astra': {
+          currency: 'USD',
+          input: 2.5,
+          cacheHit: 0.25,
+          output: 15,
+          offPeak: { input: 1.25, cacheHit: 0.125, output: 7.5 },
+        },
+      },
+    },
+    [],
+  )
+
+  const carbon = lookupModelPrice(officialLookup.map, 'gemini-4-carbon', officialLookup.aliases)
+  assert.equal(carbon?.currency, 'USD')
+  assert.equal(carbon?.input, 4)
+  assert.equal(carbon?.cacheHit, 0.2)
+  assert.equal(carbon?.output, 20)
+  assert.equal(carbon?.offPeak, undefined, 'Gemini has no time-of-day peak pricing')
+
+  const opus55 = lookupModelPrice(officialLookup.map, 'claude-opus-5-5', officialLookup.aliases)
+  assert.equal(opus55?.currency, 'USD')
+  assert.equal(opus55?.input, 4)
+  assert.equal(opus55?.output, 20)
+  assert.equal(opus55?.offPeak, undefined, 'Claude has no time-of-day peak pricing')
+
+  const astra = lookupModelPrice(officialLookup.map, 'gpt-6.3-astra', officialLookup.aliases)
+  assert.equal(astra?.input, 2.5)
+  assert.equal(astra?.output, 15)
+  assert.equal(astra?.offPeak, undefined, 'GPT has no time-of-day peak pricing')
+
+  const grok47 = lookupModelPrice(officialLookup.map, 'grok-4.7', officialLookup.aliases)
+  assert.equal(grok47?.input, 2)
+  assert.equal(grok47?.output, 6)
+  assert.equal(grok47?.offPeak, undefined, 'Grok has no time-of-day peak pricing')
+
+  const dsChat = lookupModelPrice(officialLookup.map, 'deepseek-chat', officialLookup.aliases)
+  assert.equal(dsChat?.currency, 'CNY')
+  assert.equal(dsChat?.input, 2)
+  assert.equal(dsChat?.output, 8)
+  assert.deepEqual({ ...dsChat?.offPeak }, { input: 1, cacheHit: 0.02, output: 4 })
+
+  const dsReasoner = lookupModelPrice(officialLookup.map, 'deepseek-reasoner', officialLookup.aliases)
+  assert.equal(dsReasoner?.currency, 'CNY')
+  assert.equal(dsReasoner?.input, 9)
+  assert.equal(dsReasoner?.output, 27)
+  assert.deepEqual({ ...dsReasoner?.offPeak }, { input: 4.5, cacheHit: 0.15, output: 13.5 })
+
+  const dsChatLines = formatModelPriceLine(dsChat, k => dictionaries.zh[k] ?? k, 'CNY', 6.79)
+  assert.deepEqual([...dsChatLines.lines], [
+    '峰 · 未命中 ¥2 · 命中 ¥0.04 · 输出 ¥8',
+    '谷 · 未命中 ¥1 · 命中 ¥0.02 · 输出 ¥4',
+  ])
+  const geminiLines = formatModelPriceLine(carbon, k => dictionaries.zh[k] ?? k, 'CNY', 6.79)
+  assert.equal(geminiLines.lines.length, 1, 'Non-DeepSeek models must render a single price line')
+
+  // Non-live catalog may still carry Gemini's Flex "offPeak" tier; it must be stripped.
+  const flexLookup = resolvePricingLookup({
+    source: 'builtin',
+    rate: 6.79,
+    catalog: [{
+      key: 'gemini-4-neon',
+      price: { currency: 'USD', input: 3, cacheHit: 0.15, output: 15, offPeak: { input: 1.5, cacheHit: 0.075, output: 7.5 } },
+    }],
+  }, [])
+  const flexNeon = lookupModelPrice(flexLookup.map, 'gemini-4-neon', flexLookup.aliases)
+  assert.equal(flexNeon?.input, 3)
+  assert.equal(flexNeon?.offPeak, undefined)
+
+  for (const dsFlashId of ['flash', 'deepseek-flash', 'deepseek-v4.1-flash']) {
+    const p = lookupModelPrice(officialLookup.map, dsFlashId, officialLookup.aliases)
+    assert.equal(p?.currency, 'CNY', `${dsFlashId} must keep CNY currency despite extraModels`)
+    assert.equal(p?.input, 2)
+    assert.deepEqual({ ...p?.offPeak }, { input: 1, cacheHit: 0.02, output: 4 }, `${dsFlashId} must keep offPeak`)
+  }
+  for (const dsProId of ['pro', 'deepseek-v4-pro']) {
+    const p = lookupModelPrice(officialLookup.map, dsProId, officialLookup.aliases)
+    assert.equal(p?.currency, 'CNY', `${dsProId} must keep CNY currency despite extraModels`)
+    assert.equal(p?.input, 9)
+    assert.deepEqual({ ...p?.offPeak }, { input: 4.5, cacheHit: 0.15, output: 13.5 }, `${dsProId} must keep offPeak`)
+  }
+
+  const dsSg = lookupModelPrice(officialLookup.map, 'deepseek-v4.1-flash-sg', officialLookup.aliases)
+  assert.equal(dsSg?.currency, 'CNY')
+  assert.equal(dsSg?.input, 2)
+
+  const glm54 = lookupModelPrice(officialLookup.map, 'glm-5-4', officialLookup.aliases)
+  assert.equal(glm54?.currency, 'CNY')
+  assert.equal(glm54?.input, 8)
+  assert.equal(glm54?.output, 28)
+
+  const minimaxM4 = lookupModelPrice(officialLookup.map, 'minimax/m4', officialLookup.aliases)
+  assert.equal(minimaxM4?.currency, 'USD')
+  assert.equal(minimaxM4?.input, 0.8)
+
+  const kimiK31 = lookupModelPrice(officialLookup.map, 'kimi-k3-1', officialLookup.aliases)
+  assert.equal(kimiK31?.currency, 'CNY')
+  assert.equal(kimiK31?.input, 13)
+
+  const hy4std = lookupModelPrice(officialLookup.map, 'hy4std', officialLookup.aliases)
+  assert.equal(hy4std?.currency, 'CNY')
+  assert.equal(hy4std?.input, 6)
+
+  const hy4free = lookupModelPrice(officialLookup.map, 'hy4flash-free', officialLookup.aliases)
+  assert.equal(hy4free?.input, 0)
+  assert.equal(hy4free?.output, 0)
+}
+
+{
+  const { resolvePricingLookup, providerPrice, enrichUsageView } = mod.__internals
+  const model = {id: 'deepseek-chat'}
+  const doc = {providerPrices: {openrouter: {'deepseek-chat': {input: 3, output: 8, cacheHit: 1}},
+    'opencode-go': {'deepseek-chat': {input: 0, output: 0, cacheHit: 0}}}}
+  const lookup = resolvePricingLookup(doc, [])
+  assert.equal(providerPrice(lookup, 'openrouter', model).input, 3)
+  assert.equal(providerPrice(lookup, 'openrouter', model).offPeak, undefined)
+  assert.equal(providerPrice(lookup, 'opencode-go', model).input, 0)
+  assert.equal(providerPrice(lookup, 'deepseek-account', model).offPeak.input, 1)
+  assert.equal(providerPrice(lookup, 'openrouter', {...model, cost: {input: 7, output: 9}}).input, 7)
+  const custom = resolvePricingLookup(doc, [{origin:'direct:openrouter', key:model.id, input: 4}])
+  assert.equal(providerPrice(custom, 'openrouter', model).input, 4)
+  assert.equal(providerPrice(custom, 'opencode-go', model).input, 0)
+  const view = enrichUsageView({providerId:'openrouter', days:[{models:{'deepseek-chat':{input:1e6}}}]}, doc, [], 'USD')
+  assert.equal(view.days[0].cost, 3)
+}
 console.log('client.test.mjs: all assertions passed')
