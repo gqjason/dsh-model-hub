@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = realpathSync(fileURLToPath(new URL('../', import.meta.url)))
 const pkg = 'dsh-model-hub'
-const files = ['index.js', 'host', 'client.js', 'client', 'cordis.patch.yml', 'locale/*.json', 'docs', 'icon.svg', 'scripts', 'README.md', 'LICENSE']
+const files = ['index.js', 'host', 'client.js', 'client', 'cordis.patch.yml', 'locale/*.json', 'docs', 'icon.svg', 'screenshots.json', 'scripts', 'README.md', 'LICENSE']
 const repoFiles = new Set(['.gitignore'])
 const sources = []
 let checking = 'package.json'
