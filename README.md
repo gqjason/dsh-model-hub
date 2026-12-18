@@ -130,6 +130,17 @@ git clone https://github.com/gqjason/dsh-model-hub.git
 }
 ```
 
+### 方式五：通过 DSH 原生「发现」安装和检查更新
+
+1. 在 DSH 的 **插件 → 实验性插件** 启用 **自定义插件索引**。
+2. 在 **插件 → 发现 → 添加索引源**（已有索引时从左上角的下拉菜单打开 **管理索引源…**）粘贴以下地址：
+   ```text
+   https://raw.githubusercontent.com/gqjason/dsh-model-hub/main/docs/index.json
+   ```
+3. 在该索引中找到 **模型星枢 · Model Hub**，确认后安装。索引按已发布版本固定 Git 提交；后续新版加入索引后，可在「发现」检查更新。已有 `.tgz`、本地链接或未固定提交的 Git 安装不会因此转换为原生索引更新来源。
+
+维护者发版时同步更新 [索引](docs/index.json) 的版本、Git 提交和 Unix 发布时间，以便「发现」列出新版；社区市场的安装源独立维护。
+
 ### 卸载与恢复
 
 - 在 **插件** 页面关闭或卸载 `dsh-model-hub` 后，DSH 会自动恢复原有的模型选择器及相关扩展插件，不会修改会话记录或模型配置。

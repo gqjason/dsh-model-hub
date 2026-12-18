@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "title": {
+    "zh": "模型星枢插件索引",
+    "en": "Stellar Model Hub Plugin Index"
+  },
+  "plugins": [
+    {
+      "name": "dsh-model-hub",
+      "title": {
+        "zh": "模型星枢 · Model Hub",
+        "en": "Stellar Model Hub"
+      },
+      "description": {
+        "zh": "替换输入框的模型选择器，提供供应商切换、生产商图标、推理强度滑条，以及逐模型用量、费用和配额余额。",
+        "en": "Replaces the composer model picker with provider switching, model brand icons, a reasoning-effort slider, and per-model usage, costs, and quotas."
+      },
+      "icon": "icon.png",
+      "author": "gqjason",
+      "homepage": "https://github.com/gqjason/dsh-model-hub#readme",
+      "repository": { "url": "https://github.com/gqjason/dsh-model-hub" },
+      "versions": [
+        {
+          "version": "1.2.0",
+          "publishTimestamp": 1797609123,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/gqjason/dsh-model-hub",
+            "commit": "401fba43ca2827f7ed28fb99854563c8f474d8cd"
+          }
+        }
+      ]
+    }
+  ]
+}
