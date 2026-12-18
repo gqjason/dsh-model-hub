@@ -11,6 +11,7 @@ const source = fs.readFileSync(clientPath, 'utf8')
 function loadClientModule() {
   let loaded = null
   const requiredIds = []
+  let nextReactId = 0
   const fakeReact = {
     Fragment: Symbol('Fragment'),
     createElement(type, props, ...children) {
@@ -30,7 +31,7 @@ function loadClientModule() {
       return fn
     },
     useId() {
-      return 'dmh-test-id'
+      return `:dmh-test-${nextReactId++}:`
     },
   }
 
@@ -505,13 +506,13 @@ for (const cls of cssClasses) {
 
 // QuotaPanel alone: missing fields must not generate rows, but real zeroes must.
 {
-  const { QuotaPanel, hasQuotaData } = mod.__internals
+  const { QuotaPanel, quotaHeadElements, hasQuotaData } = mod.__internals
   const providerId = 'openai-codex'
   const state = data => ({ providerId, data: { providerId, ...data }, loading: false })
   let refreshes = 0
   const render = quotaState => QuotaPanel({
-    providerId, providerName: 'Codex', quotaState, locale: 'zh-CN',
-    t: key => dictionaries.zh[key], onRefresh: () => { refreshes++ },
+    providerId, quotaState, locale: 'zh-CN',
+    t: key => dictionaries.zh[key],
   })
   const nodes = node => !node || typeof node !== 'object' ? []
     : Array.isArray(node) ? node.flatMap(nodes) : [node, ...node.children.flatMap(nodes)]
@@ -526,8 +527,24 @@ for (const cls of cssClasses) {
   assert.equal(hasQuotaData(partial), true)
   const panel = render(partial)
   assert.equal(byClass(panel, 'dmh-quota-row').length, 1)
-  assert.equal(byClass(panel, 'dmh-quota-title')[0].children[0], dictionaries.zh.quotaTitle)
-  nodes(panel).find(n => n.type === 'button').props.onClick()
+  // The title row lives in the constant shell, not in the content panel.
+  assert.equal(byClass(panel, 'dmh-quota-head').length, 0)
+  assert.equal(byClass(panel, 'dmh-quota-title').length, 0)
+  assert.equal(nodes(panel).filter(n => n.type === 'button').length, 0)
+  // The shell renders it once, with a working refresh button.
+  const head = {
+    type: 'div',
+    props: { className: 'dmh-quota-head' },
+    children: quotaHeadElements({
+      providerName: 'Codex',
+      supported: true,
+      loading: false,
+      onRefresh: () => { refreshes++ },
+      t: key => dictionaries.zh[key],
+    }),
+  }
+  assert.equal(byClass(head, 'dmh-quota-title')[0].children[0], dictionaries.zh.quotaTitle)
+  nodes(head).find(n => n.type === 'button').props.onClick()
   assert.equal(refreshes, 1)
   for (const [used, remaining] of [[0, 100], [42.5, 57.5], [75, 25], [90, 10], [100, 0]]) {
     const data = state({ windows: [{ usedPercent: used, windowSeconds: 18000 }] })
@@ -1915,4 +1932,919 @@ for (const cls of cssClasses) {
   const view = enrichUsageView({providerId:'openrouter', days:[{models:{'deepseek-chat':{input:1e6}}}]}, doc, [], 'USD')
   assert.equal(view.days[0].cost, 3)
 }
+// 14. 配额余额 / 逐模型用量详情 切换、排序与生产商图标
+{
+  const {
+    QuotaPanel, UsageDetailPanel, ModelVendorIcon, VENDOR_BRAND_MARKS,
+    VENDOR_ICON_VIEWBOX, quotaHeadElements,
+    buildUsageDetailRows, enrichUsageView, resolveModelVendor, CSS_TEXT, dictionaries,
+  } = mod.__internals
+
+  const nodesOf = (node, acc = []) => {
+    if (!node || typeof node !== 'object') return acc
+    if (Array.isArray(node)) { node.forEach(c => nodesOf(c, acc)); return acc }
+    if (typeof node.type === 'function') {
+      nodesOf(node.type({ ...(node.props ?? {}), children: node.children }), acc)
+      return acc
+    }
+    acc.push(node)
+    if (node.children) nodesOf(node.children, acc)
+    return acc
+  }
+  const byClass = (tree, name) => nodesOf(tree).filter(n => n.props?.className === name)
+  const textOf = (node, out = []) => {
+    if (typeof node === 'string' || typeof node === 'number') out.push(String(node))
+    else if (Array.isArray(node)) node.forEach(c => textOf(c, out))
+    else if (node && typeof node === 'object') {
+      if (typeof node.type === 'function') textOf(node.type({ ...(node.props ?? {}), children: node.children }), out)
+      else if (node.children) textOf(node.children, out)
+    }
+    return out
+  }
+  const tZh = k => dictionaries.zh[k] ?? k
+  const tEn = k => dictionaries.en[k] ?? k
+
+  // --- 14.1 标题区：中文「配额余额」+「刷新余额」+「配额/详情」，原配额内容与刷新行为保留 ---
+  assert.equal(dictionaries.zh.quotaTitle, '配额余额')
+  assert.equal(dictionaries.zh.quotaRefresh, '刷新余额')
+  assert.deepEqual([dictionaries.zh.quotaModeQuota, dictionaries.zh.quotaModeDetail], ['配额', '详情'])
+  assert.equal(dictionaries.en.quotaTitle, 'Quota balance')
+  assert.equal(dictionaries.en.quotaRefresh, 'Refresh balance')
+  assert.deepEqual([dictionaries.en.quotaModeQuota, dictionaries.en.quotaModeDetail], ['Quota', 'Details'])
+
+  {
+    let refreshes = 0
+    const modes = []
+    const quotaState = {
+      providerId: 'openai-codex',
+      loading: false,
+      data: {
+        providerId: 'openai-codex',
+        windows: [{ usedPercent: 20, windowSeconds: 18000 }],
+        credits: null,
+        balances: [],
+      },
+    }
+    // The head is rendered once by the constant shell; the panels below only own content.
+    const head = {
+      type: 'div',
+      props: { className: 'dmh-quota-head' },
+      children: quotaHeadElements({
+        providerName: 'Codex',
+        supported: true,
+        loading: false,
+        onRefresh: () => { refreshes += 1 },
+        mode: 'quota',
+        onSelectMode: m => modes.push(m),
+        t: tZh,
+      }),
+    }
+    assert.ok(head, 'Quota head must render')
+    assert.equal(byClass(head, 'dmh-quota-title')[0].children[0], '配额余额')
+    const headButtons = nodesOf(head).filter(n => n.type === 'button')
+    assert.equal(headButtons[0].children[0], '刷新余额', 'Refresh button must sit in the same title row')
+    assert.equal(headButtons[0].props.disabled, false)
+    headButtons[0].props.onClick()
+    assert.equal(refreshes, 1, 'Refresh behaviour must be preserved')
+    const segButtons = byClass(head, 'dmh-quota-seg-btn')
+    assert.equal(segButtons.length, 2)
+    assert.deepEqual(segButtons.map(b => b.children[0]), ['配额', '详情'])
+    assert.equal(segButtons[0].props['data-active'], 'true', 'Default mode must be 配额')
+    assert.equal(segButtons[1].props['data-active'], undefined)
+    segButtons[1].props.onClick()
+    assert.deepEqual(modes, ['detail'])
+
+    // Original quota content untouched
+    const panel = QuotaPanel({ providerId: 'openai-codex', quotaState, locale: 'zh-CN', t: tZh })
+    assert.equal(byClass(panel, 'dmh-quota-bar').length, 1)
+    assert.equal(byClass(panel, 'dmh-quota-row-value')[0].children[0], '剩余 80%')
+    assert.equal(byClass(panel, 'dmh-quota-head').length, 0, 'Content panel must not carry its own head')
+
+    const enHead = {
+      type: 'div',
+      props: { className: 'dmh-quota-head' },
+      children: quotaHeadElements({
+        providerName: 'Codex',
+        supported: true,
+        loading: false,
+        onRefresh() {},
+        mode: 'detail',
+        onSelectMode() {},
+        t: tEn,
+      }),
+    }
+    assert.equal(byClass(enHead, 'dmh-quota-title')[0].children[0], 'Quota balance')
+    assert.deepEqual(byClass(enHead, 'dmh-quota-seg-btn').map(b => b.children[0]), ['Quota', 'Details'])
+    assert.equal(byClass(enHead, 'dmh-quota-seg')[0].props['data-pos'], '1')
+  }
+
+  // --- 14.2 详情数据：范围跟随、名称优先级、排序、费用不编造 ---
+  const modelRow = tokens => ({ input: tokens, output: 0, cacheRead: 0, cacheWrite: 0, costUsd: 0 })
+  const mkDay = (key, models) => ({ key, label: key.slice(5), tokens: 0, costUsd: 0, models })
+  const days30 = Array.from({ length: 30 }, (_, i) => mkDay(`2026-11-${String(i + 1).padStart(2, '0')}`, {}))
+  days30[0].models = {
+    'gpt-6-astra': modelRow(1_000_000),
+    'gemini-4-hydrogen': modelRow(900_000),
+    'deepseek-flash': modelRow(900_000),
+  }
+  for (const idx of [24, 25, 26, 27, 28]) days30[idx].models = { 'gpt-6-astra': modelRow(200_000) }
+  days30[29].models = { 'claude-sonnet-4-6': modelRow(1_500_000), 'kimi-k3': modelRow(10) }
+  days30[15].models = { 'mystery-model-x': modelRow(5) }
+  const hours24 = Array.from({ length: 24 }, (_, h) => mkDay(String(h).padStart(2, '0'), {}))
+  hours24[14].models = { 'gemini-4-hydrogen': modelRow(50_000) }
+  hours24[3].models = { 'gpt-6-astra': modelRow(20_000) }
+  const detailUsage = { providerId: 'opencode-go', hasAnyUsage: true, days: days30, hours: hours24 }
+
+  // Rows come out of the vm realm, so compare host-realm plain copies.
+  const ids = rows => [...rows].map(r => r.modelId)
+  const tokenTotals = rows => [...rows].map(r => r.tokens)
+
+  const detail30 = buildUsageDetailRows(detailUsage, null, [], 'CNY', '30d')
+  assert.deepEqual(
+    ids(detail30.rows),
+    ['gpt-6-astra', 'claude-sonnet-4-6', 'deepseek-flash', 'gemini-4-hydrogen', 'kimi-k3', 'mystery-model-x'],
+    '30d must sort by raw total tokens desc with model id as stable tiebreaker',
+  )
+  assert.equal(detail30.rows[0].tokens, 2_000_000)
+  assert.equal(detail30.rows[1].tokens, 1_500_000)
+  // 2.00M must beat 900.0K: ordering uses raw numbers, not display strings
+  assert.deepEqual(
+    tokenTotals(detail30.rows).slice(0, 4),
+    [2_000_000, 1_500_000, 900_000, 900_000],
+  )
+  // Equal token totals fall back to the model id, not to insertion order or cost
+  assert.equal(detail30.rows[2].modelId, 'deepseek-flash')
+  assert.equal(detail30.rows[3].modelId, 'gemini-4-hydrogen')
+
+  const detail7d = buildUsageDetailRows(detailUsage, null, [], 'CNY', '7d')
+  assert.deepEqual(
+    ids(detail7d.rows),
+    ['claude-sonnet-4-6', 'gpt-6-astra', 'kimi-k3'],
+    'Switching the range must re-sort and drop out-of-range models',
+  )
+
+  const detail24h = buildUsageDetailRows(detailUsage, null, [], 'CNY', '24h')
+  assert.deepEqual(ids(detail24h.rows), ['gemini-4-hydrogen', 'gpt-6-astra'])
+
+  // Cost must never drive the order: a huge price on the smallest model keeps it last
+  const pricey = buildUsageDetailRows(detailUsage, null, [
+    { key: 'kimi-k3', currency: 'CNY', input: 1e9, cacheHit: 0, output: 0 },
+  ], 'CNY', '30d')
+  assert.equal(pricey.rows.find(r => r.modelId === 'kimi-k3').cost > 1000, true)
+  assert.equal(pricey.rows[pricey.rows.length - 2].modelId, 'kimi-k3', 'Token volume decides the order, not cost')
+
+  // Name prefers the catalog display name and falls back to the model id
+  const named = buildUsageDetailRows(detailUsage, {
+    providerModels: [{ id: 'gpt-6-astra', name: 'GPT 6.3 Astra' }],
+  }, [], 'CNY', '30d')
+  assert.equal(named.rows.find(r => r.modelId === 'gpt-6-astra').name, 'GPT 6.3 Astra')
+  assert.equal(named.rows.find(r => r.modelId === 'claude-sonnet-4-6').name, 'claude-sonnet-4-6')
+
+  // Unknown price stays unknown instead of being invented as 0
+  const mystery = detail30.rows.find(r => r.modelId === 'mystery-model-x')
+  assert.equal(mystery.costKnown, false)
+  assert.equal(detail30.rows.find(r => r.modelId === 'gpt-6-astra').costKnown, true)
+
+  // Detail cost must reuse the chart's pricing rules and currency
+  {
+    const pricing = { rate: 7 }
+    const chart = enrichUsageView(detailUsage, pricing, [], 'CNY')
+    const detail = buildUsageDetailRows(detailUsage, pricing, [], 'CNY', '7d')
+    const detailSum = detail.rows.reduce((s, r) => s + r.cost, 0)
+    assert.equal(detail.symbol, chart.symbol)
+    assert.equal(detail.symbol, '¥')
+    assert.ok(Math.abs(detailSum - chart.total7dCost) < 1e-9, `Detail ¥${detailSum} must equal chart ¥${chart.total7dCost}`)
+    const detailUsd = buildUsageDetailRows(detailUsage, pricing, [], 'USD', '7d')
+    assert.equal(detailUsd.symbol, '$')
+    assert.ok(Math.abs(detailUsd.rows.reduce((s, r) => s + r.cost, 0) - chart.total7dCost / 7) < 1e-9)
+  }
+
+  // --- 14.3 详情面板：明确反馈、供应商隔离、长名称可读 ---
+  const renderDetail = (usageState, extra = {}) => UsageDetailPanel({
+    providerId: 'opencode-go',
+    usageState,
+    pricingDoc: null,
+    userPrices: [],
+    displayCurrency: 'CNY',
+    rangeMode: '30d',
+    t: tZh,
+    ...extra,
+  })
+  // Message text only — the retry button lives in the same note but is asserted apart.
+  const noteText = tree => {
+    const note = byClass(tree, 'dmh-usage-detail-note')[0]
+    const parts = []
+    const walk = node => {
+      if (typeof node === 'string' || typeof node === 'number') { parts.push(String(node)); return }
+      if (!node || typeof node !== 'object') return
+      if (Array.isArray(node)) { node.forEach(walk); return }
+      if (node.type === 'button') return
+      if (typeof node.type === 'function') { walk(node.type({ ...(node.props ?? {}), children: node.children })); return }
+      walk(node.children)
+    }
+    walk(note)
+    return parts.join('')
+  }
+
+  const loadingTree = renderDetail({ providerId: 'opencode-go', loading: true, data: null, error: false })
+  assert.equal(noteText(loadingTree), '正在读取用量…')
+
+  const failedTree = renderDetail({ providerId: 'opencode-go', loading: false, data: null, error: true })
+  const failedNote = byClass(failedTree, 'dmh-usage-detail-note')[0]
+  assert.equal(noteText(failedTree), '用量读取失败，请稍后重试。')
+  assert.equal(failedNote.props['data-tone'], 'error')
+  assert.equal(failedNote.props.role, 'alert')
+
+  const missingTree = renderDetail({ providerId: 'opencode-go', loading: false, data: null, error: false })
+  assert.equal(noteText(missingTree), '该供应商暂无可用用量数据')
+
+  // Terminal states offer a semantically separate usage retry
+  {
+    let retries = 0
+    const retryTree = renderDetail(
+      { providerId: 'opencode-go', loading: false, data: null, error: true },
+      { onRetryUsage: () => { retries += 1 } },
+    )
+    const retryBtn = nodesOf(retryTree).find(n => n.type === 'button' && n.props['data-action'] === 'usage-retry')
+    assert.ok(retryBtn, 'Failed usage must offer its own retry')
+    assert.equal(retryBtn.props.disabled, false)
+    assert.equal(textOf(retryBtn).join(''), '重试用量')
+    retryBtn.props.onClick()
+    assert.equal(retries, 1)
+    assert.equal(nodesOf(retryTree).filter(n => n.props['data-action'] === 'quota-refresh').length, 0,
+      'The shared quota refresh must not be duplicated inside the detail body')
+  }
+
+  const emptyTree = renderDetail({
+    providerId: 'opencode-go',
+    loading: false,
+    error: false,
+    data: { providerId: 'opencode-go', hasAnyUsage: true, days: [mkDay('2026-11-01', {})], hours: [] },
+  })
+  assert.equal(noteText(emptyTree), '该时段暂无逐模型用量')
+  assert.equal(nodesOf(emptyTree).filter(n => n.type === 'button').length, 0,
+    'A successfully loaded empty range must not offer a retry')
+
+  // Data belonging to another provider must never be shown
+  const otherProviderTree = renderDetail({ providerId: 'someone-else', loading: false, data: detailUsage, error: false })
+  assert.equal(byClass(otherProviderTree, 'dmh-usage-detail-row').length, 0)
+  assert.equal(noteText(otherProviderTree), '该供应商暂无可用用量数据')
+
+  const longName = 'GPT 6.3 Astra Extended Reasoning Preview With An Extremely Long Display Name'
+  const longTree = renderDetail(
+    { providerId: 'opencode-go', loading: false, error: false, data: detailUsage },
+    { pricingDoc: { providerModels: [{ id: 'gpt-6-astra', name: longName }] } },
+  )
+  const rows = byClass(longTree, 'dmh-usage-detail-row')
+  assert.equal(rows.length, 6)
+  assert.equal(byClass(longTree, 'dmh-usage-detail-name')[0].children[0], longName)
+  // The rendered value must be the row's own token/cost pair, not a re-derived one.
+  const reference = buildUsageDetailRows(
+    detailUsage,
+    { providerModels: [{ id: 'gpt-6-astra', name: longName }] },
+    [],
+    'CNY',
+    '30d',
+  )
+  const firstValue = textOf(byClass(longTree, 'dmh-usage-detail-value')[0]).join('')
+  assert.equal(
+    firstValue,
+    `${mod.__internals.formatCompactTokens(reference.rows[0].tokens)} / ${mod.__internals.formatCompactCost(reference.rows[0].cost, reference.symbol)}`,
+  )
+  assert.match(firstValue, /^2\.00M \/ ¥\d/)
+  const unknownValue = byClass(longTree, 'dmh-usage-detail-value').find(n => n.props['data-unknown'] === 'true')
+  assert.ok(unknownValue, 'Unpriced model must be flagged')
+  assert.equal(textOf(unknownValue).join(''), '5 / 费用未知')
+  assert.match(CSS_TEXT, /\.dmh-usage-detail-list\{[^}]*overflow-y:auto/)
+  assert.match(CSS_TEXT, /\.dmh-usage-detail-name\{[^}]*overflow-wrap:anywhere/)
+  assert.match(CSS_TEXT, /\.dmh-usage-detail-row\{[^}]*flex-wrap:wrap/)
+  assert.doesNotMatch(CSS_TEXT, /\.dmh-usage-detail-name\{[^}]*text-overflow:ellipsis/)
+
+  // --- 14.4 生产商图标：不以接入供应商代替生产商 ---
+  assert.equal(resolveModelVendor({ id: 'gpt-6-astra', name: 'GPT 6.3 Astra' }), 'openai')
+  assert.equal(resolveModelVendor({ id: 'gemini-4-hydrogen', name: 'Gemini 4 Hydrogen' }), 'google')
+  assert.equal(resolveModelVendor({ id: 'claude-sonnet-4-6', name: 'Claude Sonnet 4.6' }), 'anthropic')
+  assert.equal(resolveModelVendor({ id: 'deepseek-v4.1-flash' }), 'deepseek')
+  assert.equal(resolveModelVendor({ id: 'grok-4.7' }), 'xai')
+  assert.equal(resolveModelVendor({ id: 'kimi-k3' }), 'moonshot')
+  assert.equal(resolveModelVendor({ id: 'qwen3.8-max' }), 'qwen')
+  assert.equal(resolveModelVendor({ id: 'glm-5.4' }), 'zhipu')
+  assert.equal(resolveModelVendor({ id: 'hunyuan-hy4' }), 'tencent')
+  assert.equal(resolveModelVendor({ id: 'llama-3.3-70b' }), 'meta')
+  assert.equal(resolveModelVendor({ id: 'mistral-large' }), 'mistral')
+  // Unknown maker falls back to the generic icon, never to the access provider
+  assert.equal(resolveModelVendor({ id: 'mystery-model-x', name: 'Mystery' }), 'generic')
+  assert.equal(resolveModelVendor({ id: 'some-random-thing' }), 'generic')
+  assert.equal(resolveModelVendor(null), 'generic')
+  // Explicit maker metadata wins; ambiguous host/owner fields do not.
+  assert.equal(resolveModelVendor({ id: 'mystery-model-x', vendor: 'Anthropic' }), 'anthropic')
+  assert.equal(resolveModelVendor({ id: 'mystery-model-x', owned_by: 'openai' }), 'openai')
+  assert.equal(resolveModelVendor({ id: 'gpt-alias', manufacturer: { name: 'Google' } }), 'google')
+  assert.equal(resolveModelVendor({ id: 'azure/gpt-6-astra', vendor: 'Microsoft' }), 'openai')
+  assert.equal(resolveModelVendor({ id: 'opencode-go/longcat-2.5-free', provider: 'opencode-go', owned_by: 'Google' }), 'meituan')
+  assert.equal(resolveModelVendor({ id: 'bedrock/anthropic.claude-sonnet-4-6', owned_by: 'amazon' }), 'anthropic')
+  for (const host of ['Amazon', 'Azure', 'Google', 'Hugging Face', 'OpenRouter', 'OpenCode Go', 'Together AI']) {
+    assert.equal(resolveModelVendor({ id: `${host}/unlisted`, owned_by: host, provider: host }), 'generic')
+  }
+  for (const id of ['custom-command-model', 'ring-buffer', 'solar-panel', 'step-by-step', 'trinity-test', 'inkling-2-small', 'openrouter/auto', 'sakana/fugu-max', 'aion-labs/aion-3.5']) {
+    assert.equal(resolveModelVendor({ id }), 'generic', `${id} must not guess a maker`)
+  }
+
+  const icon = ModelVendorIcon({ vendor: 'openai' })
+  assert.equal(icon.type, 'svg')
+  assert.equal(icon.props.width, 14)
+  assert.equal(icon.props.height, 14)
+  assert.equal(icon.props.className, 'dmh-model-vendor')
+  assert.equal(icon.props['data-vendor'], 'openai')
+  assert.equal(icon.props['data-icon'], 'brand', 'A known maker must use a real brand mark')
+  assert.equal(icon.props.viewBox, VENDOR_ICON_VIEWBOX)
+  assert.equal(icon.props.fill, 'currentColor', 'Brand marks must follow the theme colour')
+  assert.equal(icon.props['aria-hidden'], 'true')
+  assert.equal(icon.props.focusable, 'false')
+  assert.ok(icon.children.length > 0 && icon.children.every(child => child.type === 'path'),
+    'Brand marks must be inline path vectors')
+
+  const fallback = ModelVendorIcon({ vendor: 'not-a-vendor' })
+  assert.equal(fallback.props['data-vendor'], 'generic')
+  assert.equal(fallback.props['data-icon'], 'generic', 'An unknown maker must fall back to the generic mark')
+  assert.equal(fallback.props.width, 14)
+  assert.equal(fallback.props.height, 14)
+  assert.ok(fallback.children.every(child => ['path', 'circle', 'rect'].includes(child.type)))
+
+  assert.equal(ModelVendorIcon({ vendor: 'constructor' }).props['data-icon'], 'generic')
+  const BRAND_MODELS = {
+    openai: 'gpt-6-astra', anthropic: 'claude-sonnet-4-6', google: 'gemini-4-hydrogen',
+    deepseek: 'deepseek-v4.1-flash', meta: 'llama-4-maverick', mistral: 'ministral-8b',
+    xai: 'grok-4.7', qwen: 'qwen4-35b-a3b', zhipu: 'glm-5.4', moonshot: 'kimi-k3',
+    minimax: 'minimax-m3.1-flash', bytedance: 'ByteDance-Seed/Seed-OSS-36B-Instruct',
+    tencent: 'hy4-flash', stepfun: 'step-5-preview-free', cohere: 'command-a-plus',
+    perplexity: 'sonar-reasoning-pro', amazon: 'amazon/nova-pro-v1', microsoft: 'azure/phi-4',
+    nvidia: 'nemotron-3.5-super-vl', baidu: 'ernie-5.5-flash-preview', ai21: 'jamba-large',
+    xiaomi: 'mimo-v2.6-pro-ultraspeed', iflytek: 'iflytek-spark', sensenova: 'sensenova-v6',
+    meituan: 'longcat-2.5-preview-free', inclusionai: 'inclusionAI/Ling-3.2-flash',
+    arcee: 'trinity-large-preview-free', reflection: 'reflection/beam-1.0-501b-a23b',
+    perceptron: 'perceptron/perceptron-mk1.5', liquid: 'liquid/lfm-3-1.7b',
+    upstage: 'upstage/solar-mini-4-5', reka: 'rekaai/reka-flash-3', ibm: 'ibm-granite/granite-4.2-8b',
+    allenai: 'allenai/OLMo-2-1124-7B-Instruct', tii: 'tiiuae/Falcon-H1-Tiny-Multilingual-100M-Base',
+    zeroone: '01-ai/Yi-1.5-34B-Chat', baichuan: 'baichuan-inc/Baichuan-M3-235B',
+    huggingface: 'HuggingFaceTB/SmolLM2-135M', internlm: 'internlm/internlm3-8b-instruct',
+    kwaipilot: 'kwaipilot/kat-coder-pro-v1', bfl: 'black-forest-labs/FLUX.1-dev',
+  }
+  assert.deepEqual(Object.keys(VENDOR_BRAND_MARKS).sort(), Object.keys(BRAND_MODELS).sort())
+  assert.equal(Object.values(VENDOR_BRAND_MARKS).filter(mark => mark.slug.endsWith('-color')).length, 32)
+  for (const [vendor, modelId] of Object.entries(BRAND_MODELS)) {
+    assert.equal(resolveModelVendor({ id: modelId }), vendor, `${modelId} must resolve to ${vendor}`)
+    const mark = VENDOR_BRAND_MARKS[vendor]
+    assert.match(mark.slug, /^[a-z0-9-]+$/, `${vendor} must record its source file slug`)
+    assert.ok(mark.title)
+    const rendered = ModelVendorIcon({ vendor })
+    assert.equal(rendered.props['data-icon'], 'brand', `${vendor} must render a brand mark`)
+    assert.equal(rendered.props.width, 14)
+    assert.equal(rendered.props.height, 14)
+    assert.equal(rendered.props.focusable, 'false')
+    assert.equal(rendered.props['aria-hidden'], 'true')
+    assert.ok(nodesOf(rendered).some(n => n.type === 'path' && n.props.d))
+  }
+  const grokVendor = resolveModelVendor({ id: 'openrouter/grok-4.7' })
+  assert.equal(grokVendor, 'xai')
+  assert.equal(VENDOR_BRAND_MARKS[grokVendor].slug, 'grok', 'Grok must use the model-family asset, not xai.svg')
+  const grokPath = nodesOf(ModelVendorIcon({ vendor: grokVendor })).find(n => n.type === 'path')
+  assert.match(grokPath?.props.d ?? '', /^M9\.27 15\.29l7\.978-5\.897/)
+  assert.equal(resolveModelVendor({ id: 'ring-2.6-1t-free' }), 'inclusionai')
+  assert.equal(resolveModelVendor({ id: 'custom', name: 'LongCat 2.5 Preview' }), 'meituan')
+  assert.equal(ModelVendorIcon({ vendor: 'deepseek' }).children[0].props.fill, '#4D6BFE')
+  assert.equal(ModelVendorIcon({ vendor: 'anthropic' }).children[0].props.fill, '#D97757')
+  const gemini = () => nodesOf(ModelVendorIcon({ vendor: 'google' }))
+  const firstGemini = gemini()
+  const secondGemini = gemini()
+  const gradientIds = nodes => nodes.filter(n => n.type === 'linearGradient').map(n => n.props.id)
+  assert.equal(gradientIds(firstGemini).length, 3)
+  assert.ok(gradientIds(secondGemini).every(id => !gradientIds(firstGemini).includes(id)),
+    'Repeated gradient marks must not share ids')
+  const geminiPaints = firstGemini.map(n => n.props.stopColor ?? n.props.fill)
+  for (const color of ['#3186FF', '#F94543', '#FABC12', '#08B962']) assert.ok(geminiPaints.includes(color))
+  assert.ok(firstGemini.some(n => n.type === 'stop' && n.props.stopOpacity === '0'))
+
+  assert.match(CSS_TEXT, /\.dmh-model-vendor\{[^}]*width:14px;height:14px/)
+  assert.match(CSS_TEXT, /\.dmh-model-vendor\{[^}]*color:var\(--dsw-alias-label-secondary\)/)
+  assert.match(CSS_TEXT, /\.dmh-model-vendor\[data-icon="generic"\]\{color:var\(--dsw-alias-label-tertiary\)\}/)
+  assert.equal(/\[data-vendor="[^"]+"\]\{color:/.test(CSS_TEXT), false,
+    'Brand marks must not be recoloured per vendor')
+  assert.match(CSS_TEXT, /\.dmh-model-name-row\{[^}]*display:flex/)
+  assert.equal(/url\(/.test(CSS_TEXT), false, 'Icons must not be fetched from any URL')
+  assert.equal(/@import/.test(CSS_TEXT), false, 'Icons must not be imported from any URL')
+  // Every paint server reference is local to that SVG instance. The static
+  // vocabulary contains no scripts, events, external references or raw markup.
+  for (const vendor of Object.keys(VENDOR_BRAND_MARKS)) {
+    const nodes = nodesOf(ModelVendorIcon({ vendor }))
+    const ids = gradientIds(nodes)
+    assert.equal(new Set(ids).size, ids.length)
+    let references = 0
+    for (const n of nodes) {
+      assert.ok(['svg', 'defs', 'path', 'circle', 'ellipse', 'linearGradient', 'stop'].includes(n.type))
+      for (const [key, value] of Object.entries(n.props)) {
+        assert.doesNotMatch(key, /^on|href|innerhtml|^style$/i)
+        if (typeof value !== 'string') continue
+        if (key === 'fill' && value.startsWith('url(')) {
+          const fragment = /^url\(#([\w-]+)\)$/.exec(value)
+          assert.ok(fragment && ids.includes(fragment[1]), `${vendor}: ${value} is not local to this SVG`)
+          references++
+        } else {
+          assert.doesNotMatch(value, /url\(|https?:|<\w/i)
+        }
+      }
+    }
+    if (ids.length) assert.ok(references >= ids.length, `${vendor}: gradients must paint the artwork`)
+  }
+}
+
+// 15. 侧栏下半区切换不影响上方图表与主选择器；同一接入供应商下识别不同生产商
+{
+  let st = []
+  let stIdx = 0
+  const seatReact = {
+    Fragment: Symbol('Fragment'),
+    createElement: (type, props, ...children) => ({ type, props: props ?? {}, children }),
+    useSyncExternalStore: (_sub, get) => get(),
+    useState(init) {
+      const i = stIdx++
+      if (!(i in st)) st[i] = typeof init === 'function' ? init() : init
+      return [st[i], next => { st[i] = typeof next === 'function' ? next(st[i]) : next }]
+    },
+    useRef(init) { return { current: init } },
+    useEffect() {},
+    useCallback(fn) { return fn },
+    useId() { return 'dmh-detail-seat' },
+  }
+
+  let seatEntry = null
+  const seatCtx = vm.createContext({
+    window: { __ModuleLoader__: { load(entry) { seatEntry = entry } } },
+    console, setTimeout, clearTimeout, queueMicrotask, AbortController,
+    Math, Number, String, Boolean, Array, Object, Map, Set, Date, JSON, Promise, Symbol, Intl,
+  })
+  vm.runInContext(source, seatCtx)
+  const seatMod = seatEntry.factory(id => {
+    if (id === 'react') return seatReact
+    throw new Error(`Unexpected require: ${id}`)
+  })
+
+  const modelRow = tokens => ({ input: tokens, output: 0, cacheRead: 0, cacheWrite: 0, costUsd: 0 })
+  const mkDay = (key, models) => ({ key, label: key.slice(5), tokens: 0, costUsd: 0, models })
+  const seatDays = Array.from({ length: 30 }, (_, i) => mkDay(`2026-11-${String(i + 1).padStart(2, '0')}`, {}))
+  seatDays[0].models = { 'gpt-6-astra': modelRow(1_000_000), 'gemini-4-hydrogen': modelRow(900_000) }
+  for (const idx of [24, 25, 26, 27, 28]) seatDays[idx].models = { 'gpt-6-astra': modelRow(200_000) }
+  seatDays[29].models = { 'claude-sonnet-4-6': modelRow(1_500_000) }
+  const seatHours = Array.from({ length: 24 }, (_, h) => mkDay(String(h).padStart(2, '0'), {}))
+  const seatUsage = { providerId: 'opencode-go', hasAnyUsage: true, days: seatDays, hours: seatHours }
+
+  const usageCalls = []
+  const Seat = seatMod.__internals.createHubSeat({
+    activeLocale: () => 'zh-CN',
+    fallbackT: k => seatMod.__internals.dictionaries.zh[k] ?? k,
+    fetchProviderUsage: async providerId => {
+      usageCalls.push(providerId)
+      if (providerId !== 'opencode-go') {
+        return { ok: false, error: { code: 'UNAVAILABLE', message: 'x', details: {} } }
+      }
+      return { ok: true, value: seatUsage }
+    },
+  })
+
+  const seatSnap = {
+    status: 'ready',
+    failures: [],
+    current: { provider: 'opencode-go', model: 'gpt-6-astra' },
+    groups: [
+      {
+        id: 'opencode-go',
+        name: 'OpenCode Go',
+        models: [
+          { id: 'gpt-6-astra', name: 'GPT 6.3 Astra' },
+          { id: 'gemini-4-hydrogen', name: 'Gemini 4 Hydrogen' },
+          { id: 'claude-sonnet-4-6', name: 'Claude Sonnet 4.6' },
+          { id: 'longcat-2.5-free', name: 'LongCat 2.5 Free' },
+          { id: 'mystery-model-x', name: 'Mystery Model' },
+        ],
+      },
+      { id: 'other-provider', name: 'Other', models: [{ id: 'kimi-k3', name: 'Kimi K3' }] },
+    ],
+  }
+  const seatDir = {
+    store: { subscribe: () => () => {}, getSnapshot: () => seatSnap },
+    load: async () => {},
+    select: async () => ({ ok: true }),
+  }
+
+  const expand = node => {
+    if (!node || typeof node !== 'object') return node
+    if (Array.isArray(node)) return node.map(expand)
+    if (typeof node.type === 'function') return expand(node.type({ ...(node.props ?? {}), children: node.children }))
+    return { ...node, children: (node.children ?? []).map(expand) }
+  }
+  const findSeat = (node, pred, acc = []) => {
+    if (!node || typeof node !== 'object') return acc
+    if (Array.isArray(node)) { node.forEach(c => findSeat(c, pred, acc)); return acc }
+    if (pred(node)) acc.push(node)
+    if (node.children) findSeat(node.children, pred, acc)
+    return acc
+  }
+  const byClass = (tree, name) => findSeat(tree, n => n.props?.className === name)
+  const seatText = node => {
+    if (typeof node === 'string' || typeof node === 'number') return String(node)
+    if (Array.isArray(node)) return node.map(seatText).join('')
+    if (node && typeof node === 'object' && node.children) return node.children.map(seatText).join('')
+    return ''
+  }
+  const renderSeat = () => {
+    stIdx = 0
+    return expand(Seat({ locked: false, sid: 's-detail', dir: seatDir, t: k => seatMod.__internals.dictionaries.zh[k] ?? k }))
+  }
+
+  const closed = renderSeat()
+  findSeat(closed, n => n.type === 'button' && n.props.className === 'dmh-trigger')[0].props.onClick()
+  await new Promise(r => setTimeout(r, 0))
+  const opened = renderSeat()
+
+  // 同一接入供应商（OpenCode Go）下的不同生产商图标，未知回退通用图标
+  const vendorIcons = byClass(opened, 'dmh-model-vendor')
+  assert.deepEqual(
+    vendorIcons.map(n => n.props['data-vendor']),
+    ['openai', 'google', 'anthropic', 'meituan', 'generic'],
+    'Maker icons must not be derived from the access provider',
+  )
+  assert.ok(vendorIcons.every(n => n.props.width === 14 && n.props.height === 14), 'Icons must be ~14px')
+  assert.ok(vendorIcons.every(n => n.type === 'svg'), 'Icons must be inline vectors')
+
+  // 图标不影响换行、价格展示、选中标记与键盘操作
+  const modelBtns = findSeat(opened, n => n.type === 'button' && n.props.className === 'dmh-model')
+  assert.equal(modelBtns.length, 5)
+  assert.equal(modelBtns[0].props['aria-selected'], 'true')
+  assert.equal(modelBtns[0].props.type, 'button')
+  assert.equal(modelBtns[0].props.tabIndex, undefined)
+  assert.deepEqual(byClass(opened, 'dmh-model-name').map(seatText), [
+    'GPT 6.3 Astra', 'Gemini 4 Hydrogen', 'Claude Sonnet 4.6', 'LongCat 2.5 Free', 'Mystery Model',
+  ])
+  assert.ok(byClass(opened, 'dmh-model-price-line').length >= 1, 'Price display must survive the icon')
+  assert.equal(byClass(opened, 'dmh-model-name-row').length, 5)
+  assert.equal(byClass(opened, 'dmh-model-check').length, 1, 'Selected mark must survive the icon')
+
+  // 配额接口缺失但侧栏有用量时仍可进入详情
+  assert.equal(byClass(opened, 'dmh-quota-col').length, 1)
+  assert.equal(byClass(opened, 'dmh-quota-bar').length, 0, 'No quota source for this provider')
+  const headButtons = findSeat(byClass(opened, 'dmh-quota-head')[0], n => n.type === 'button')
+  assert.deepEqual(headButtons.map(b => seatText(b)), ['刷新余额', '配额', '详情'])
+  assert.equal(byClass(opened, 'dmh-usage-detail-row').length, 0, 'Default view must stay on 配额')
+
+  const layoutBefore = {
+    bars: byClass(opened, 'dmh-usage-bar').length,
+    panes: byClass(opened, 'dmh-panes').length,
+    models: byClass(opened, 'dmh-models').length,
+    usageHalf: byClass(opened, 'dmh-usage-half').length,
+  }
+  assert.equal(layoutBefore.bars, 7)
+  assert.equal(layoutBefore.panes, 1)
+
+  // 切换到详情
+  findSeat(opened, n => n.type === 'button' && n.props['data-value'] === 'detail')[0].props.onClick()
+  const detailTree = renderSeat()
+  assert.deepEqual(
+    {
+      bars: byClass(detailTree, 'dmh-usage-bar').length,
+      panes: byClass(detailTree, 'dmh-panes').length,
+      models: byClass(detailTree, 'dmh-models').length,
+      usageHalf: byClass(detailTree, 'dmh-usage-half').length,
+    },
+    layoutBefore,
+    'The switch must only affect the lower half of the sidebar',
+  )
+  // Rows are named from the catalog display name (falling back to the model id)
+  // and ordered by raw token totals for the currently selected range (7d).
+  assert.deepEqual(
+    byClass(detailTree, 'dmh-usage-detail-name').map(n => seatText(n)),
+    ['Claude Sonnet 4.6', 'GPT 6.3 Astra'],
+    '7d default range must sort by raw tokens and prefer catalog display names',
+  )
+  assert.match(seatText(byClass(detailTree, 'dmh-usage-detail-value')[0]), /^1\.50M \/ ¥\d/)
+
+  // 切换范围后重排
+  findSeat(detailTree, n => n.type === 'button' && n.props['data-toggle'] === 'range' && n.props['data-value'] === '30d')[0].props.onClick()
+  const detail30Tree = renderSeat()
+  assert.deepEqual(
+    byClass(detail30Tree, 'dmh-usage-detail-name').map(n => seatText(n)),
+    ['GPT 6.3 Astra', 'Claude Sonnet 4.6', 'Gemini 4 Hydrogen'],
+    'Switching the range must re-sort the detail list',
+  )
+
+  // 切换供应商时不显示旧供应商数据
+  findSeat(detail30Tree, n => n.type === 'button' && n.props.className === 'dmh-provider')[1].props.onClick()
+  const switchedTree = renderSeat()
+  assert.equal(byClass(switchedTree, 'dmh-usage-detail-row').length, 0, 'Must not show the previous provider rows')
+  await new Promise(r => setTimeout(r, 0))
+  const switchedSettled = renderSeat()
+  assert.equal(byClass(switchedSettled, 'dmh-usage-detail-row').length, 0)
+  // The sidebar stays mounted in 详情 mode even for a provider with no quota and no
+  // usage at all, so the failure feedback and the 配额/详情 switch remain visible.
+  assert.equal(byClass(switchedSettled, 'dmh-quota-col').length, 1,
+    'The sidebar must not vanish when detail mode has nothing to show')
+  assert.equal(byClass(switchedSettled, 'dmh-quota-seg-btn').length, 2)
+  // The note's first child is the message; the retry button is asserted separately below.
+  assert.equal(
+    seatText(byClass(switchedSettled, 'dmh-usage-detail-note')[0].children[0]),
+    '用量读取失败，请稍后重试。',
+    'A failed usage load must be reported explicitly',
+  )
+  assert.ok(usageCalls.includes('other-provider'))
+  // The terminal state offers its own usage retry, while the shared quota refresh
+  // stays disabled because this provider has no quota source.
+  const retryBtn = findSeat(switchedSettled, n => n.type === 'button' && n.props['data-action'] === 'usage-retry')[0]
+  assert.ok(retryBtn, 'A terminal detail state must offer a usage retry')
+  assert.equal(retryBtn.props.disabled, false)
+  const sharedRefresh = findSeat(switchedSettled, n => n.type === 'button' && n.props['data-action'] === 'quota-refresh')[0]
+  assert.equal(sharedRefresh.props.disabled, true, 'No quota source must keep the shared refresh disabled in every mode')
+
+  // --- 15.1 标题栏不随模式换挂（R1）---
+  // The head must stay the first child of the constant shell in both modes, with the
+  // content area behind it, so React reconciles the head in place and a focused
+  // 配额/详情 button is never unmounted.
+  const shellOf = tree => byClass(tree, 'dmh-quota-half')[0]
+  for (const tree of [opened, detailTree, detail30Tree, switchedSettled]) {
+    assert.deepEqual(
+      shellOf(tree).children.filter(Boolean).map(n => n.props.className),
+      ['dmh-quota-head', 'dmh-quota-body'],
+      'The sidebar shell must keep one constant head plus one swappable body',
+    )
+  }
+  assert.equal(byClass(opened, 'dmh-quota-head').length, 1)
+  assert.equal(byClass(detailTree, 'dmh-quota-head').length, 1)
+  // Only the mode indicators may differ between the two heads; everything that gives
+  // the buttons their identity (type, key, class, label) is unchanged.
+  const headShape = tree => {
+    const shape = []
+    const walk = node => {
+      if (!node || typeof node !== 'object') return
+      if (Array.isArray(node)) { node.forEach(walk); return }
+      const { 'data-active': _a, 'aria-pressed': _p, 'data-pos': _pos, ...stable } = node.props ?? {}
+      shape.push([node.type, node.key ?? null, stable])
+      walk(node.children)
+    }
+    walk(byClass(tree, 'dmh-quota-head')[0])
+    return JSON.stringify(shape)
+  }
+  assert.equal(headShape(detailTree), headShape(opened),
+    'Switching modes must not change the head subtree shape, so the focused button survives')
+  const toggleBtn = findSeat(detailTree, n => n.type === 'button' && n.props['data-value'] === 'detail')[0]
+  assert.equal(toggleBtn.props.className, 'dmh-quota-seg-btn')
+  assert.equal(toggleBtn.props['aria-pressed'], 'true')
+  assert.equal(toggleBtn.props.tabIndex, undefined, 'The toggle must stay keyboard reachable')
+  assert.equal(byClass(detailTree, 'dmh-quota-seg-btn').length, 2)
+  assert.equal(byClass(detailTree, 'dmh-quota-title').length, 1, 'Exactly one title, never duplicated by the body')
+}
+
+// 16. 真实座位状态层：共用刷新规则（R2）与详情态侧栏常驻（R3）
+{
+  let st = []
+  let stIdx = 0
+  const slowReact = {
+    Fragment: Symbol('Fragment'),
+    createElement: (type, props, ...children) => ({ type, props: props ?? {}, children }),
+    useSyncExternalStore: (_sub, get) => get(),
+    useState(init) {
+      const i = stIdx++
+      if (!(i in st)) st[i] = typeof init === 'function' ? init() : init
+      return [st[i], next => { st[i] = typeof next === 'function' ? next(st[i]) : next }]
+    },
+    useRef(init) { return { current: init } },
+    useEffect() {},
+    useCallback(fn) { return fn },
+    useId() { return 'dmh-slow-seat' },
+  }
+  let slowEntry = null
+  const slowCtx = vm.createContext({
+    window: { __ModuleLoader__: { load(entry) { slowEntry = entry } } },
+    console, setTimeout, clearTimeout, queueMicrotask, AbortController,
+    Math, Number, String, Boolean, Array, Object, Map, Set, Date, JSON, Promise, Symbol, Intl,
+  })
+  vm.runInContext(source, slowCtx)
+  const slowMod = slowEntry.factory(id => {
+    if (id === 'react') return slowReact
+    throw new Error(`Unexpected require: ${id}`)
+  })
+
+  const mkDay = (key, models) => ({ key, label: key.slice(5), tokens: 0, costUsd: 0, models })
+  const emptyDays = Array.from({ length: 30 }, (_, i) => mkDay(`2026-11-${String(i + 1).padStart(2, '0')}`, {}))
+  const emptyHours = Array.from({ length: 24 }, (_, h) => mkDay(String(h).padStart(2, '0'), {}))
+  const emptyUsage = providerId => ({ providerId, hasAnyUsage: false, days: emptyDays, hours: emptyHours })
+  const usedDays = emptyDays.map((d, i) => (i === 29
+    ? { ...d, models: { 'deepseek-flash': { input: 1_000_000, output: 0, cacheRead: 0, cacheWrite: 0, costUsd: 0 } } }
+    : d))
+  const usedUsage = providerId => ({ providerId, hasAnyUsage: true, days: usedDays, hours: emptyHours })
+
+  const quotaCalls = []
+  let quotaGate = null
+  const usageCalls = []
+  const Seat2 = slowMod.__internals.createHubSeat({
+    activeLocale: () => 'zh-CN',
+    fallbackT: k => slowMod.__internals.dictionaries.zh[k] ?? k,
+    // deepseek-account has a quota source; quota resolves only when the gate opens.
+    fetchHubQuota: async providerId => {
+      quotaCalls.push(providerId)
+      if (providerId !== 'deepseek-account') {
+        return { ok: false, error: { code: 'UNAVAILABLE', message: 'x', details: {} } }
+      }
+      if (quotaGate) await quotaGate
+      return {
+        ok: true,
+        value: {
+          providerId,
+          windows: [{ usedPercent: 30, windowSeconds: 18000 }],
+          credits: null,
+          balances: [],
+        },
+      }
+    },
+    // deepseek-account has usage; empty-provider answers successfully but empty;
+    // any other provider is unavailable.
+    fetchProviderUsage: async providerId => {
+      usageCalls.push(providerId)
+      if (providerId === 'deepseek-account') return { ok: true, value: usedUsage(providerId) }
+      if (providerId === 'empty-provider') return { ok: true, value: emptyUsage(providerId) }
+      return { ok: false, error: { code: 'UNAVAILABLE', message: 'x', details: {} } }
+    },
+  })
+
+  const snap2 = {
+    status: 'ready',
+    failures: [],
+    current: { provider: 'deepseek-account', model: 'deepseek-flash' },
+    groups: [
+      { id: 'deepseek-account', name: 'DeepSeek', models: [{ id: 'deepseek-flash', name: 'DeepSeek Flash' }] },
+      { id: 'empty-provider', name: 'Empty', models: [{ id: 'kimi-k3', name: 'Kimi K3' }] },
+      { id: 'dead-provider', name: 'Dead', models: [{ id: 'grok-4.7', name: 'Grok 4.7' }] },
+    ],
+  }
+  const dir2 = { store: { subscribe: () => () => {}, getSnapshot: () => snap2 }, load: async () => {}, select: async () => ({ ok: true }) }
+
+  const expand2 = node => {
+    if (!node || typeof node !== 'object') return node
+    if (Array.isArray(node)) return node.map(expand2)
+    if (typeof node.type === 'function') return expand2(node.type({ ...(node.props ?? {}), children: node.children }))
+    return { ...node, children: (node.children ?? []).map(expand2) }
+  }
+  const find2 = (node, pred, acc = []) => {
+    if (!node || typeof node !== 'object') return acc
+    if (Array.isArray(node)) { node.forEach(c => find2(c, pred, acc)); return acc }
+    if (pred(node)) acc.push(node)
+    if (node.children) find2(node.children, pred, acc)
+    return acc
+  }
+  const byClass2 = (tree, name) => find2(tree, n => n.props?.className === name)
+  const text2 = node => {
+    if (typeof node === 'string' || typeof node === 'number') return String(node)
+    if (Array.isArray(node)) return node.map(text2).join('')
+    if (node && typeof node === 'object' && node.children) return node.children.map(text2).join('')
+    return ''
+  }
+  const render2 = () => {
+    stIdx = 0
+    return expand2(Seat2({ locked: false, sid: 's-slow', dir: dir2, t: k => slowMod.__internals.dictionaries.zh[k] ?? k }))
+  }
+  const refreshBtn = tree => find2(tree, n => n.type === 'button' && n.props['data-action'] === 'quota-refresh')[0]
+
+  // --- 16.1 配额慢于用量：配额在途时两种模式都必须禁用刷新（R2）---
+  let openGate
+  quotaGate = new Promise(resolve => { openGate = resolve })
+  const closed2 = render2()
+  find2(closed2, n => n.type === 'button' && n.props.className === 'dmh-trigger')[0].props.onClick()
+  await new Promise(r => setTimeout(r, 0))
+  const opened2 = render2()
+  assert.equal(refreshBtn(opened2).props.disabled, true, 'Quota still in flight must disable the refresh in 配额 mode')
+  assert.equal(refreshBtn(opened2).props['aria-busy'], 'true')
+
+  // Usage already resolved; switch to 详情 while quota is still pending.
+  find2(opened2, n => n.type === 'button' && n.props['data-value'] === 'detail')[0].props.onClick()
+  const detailWhilePending = render2()
+  assert.equal(refreshBtn(detailWhilePending).props.disabled, true,
+    'A quota request still in flight must keep the refresh disabled in 详情 mode too')
+  assert.equal(refreshBtn(detailWhilePending).props['aria-busy'], 'true')
+
+  openGate()
+  await new Promise(r => setTimeout(r, 0))
+  const settled2 = render2()
+  assert.equal(refreshBtn(settled2).props.disabled, false, 'The refresh re-enables once the quota request settles')
+
+  // --- 16.2 无配额来源：两种模式都禁用共用刷新，并提供独立的用量重试（R2）---
+  find2(settled2, n => n.type === 'button' && n.props.className === 'dmh-provider')[1].props.onClick()
+  await new Promise(r => setTimeout(r, 0))
+  const emptyQuotaMode = render2()
+  assert.equal(refreshBtn(emptyQuotaMode).props.disabled, true,
+    'A provider without any quota source keeps the shared refresh disabled in 配额 mode')
+  find2(emptyQuotaMode, n => n.type === 'button' && n.props['data-value'] === 'detail')[0].props.onClick()
+  const emptyDetailMode = render2()
+  assert.equal(refreshBtn(emptyDetailMode).props.disabled, true,
+    'The same rule applies in 详情 mode — the view must not change it')
+
+  // --- 16.3 用量成功但为空：详情态侧栏必须常驻（R3）---
+  assert.equal(byClass2(emptyDetailMode, 'dmh-quota-col').length, 1,
+    'A provider whose usage loaded successfully but is empty must keep the sidebar')
+  assert.equal(byClass2(emptyDetailMode, 'dmh-usage-detail-row').length, 0)
+  assert.equal(
+    text2(byClass2(emptyDetailMode, 'dmh-usage-detail-note')[0].children[0]),
+    '该时段暂无逐模型用量',
+    'The successful-but-empty terminal state must say so explicitly',
+  )
+  assert.equal(byClass2(emptyDetailMode, 'dmh-quota-seg-btn').length, 2, 'The 配额/详情 switch must stay visible')
+  assert.equal(byClass2(emptyDetailMode, 'dmh-quota-head').length, 1)
+  assert.ok(usageCalls.includes('empty-provider'))
+
+  // --- 16.4 不可用终态：同样常驻 ---
+  find2(emptyDetailMode, n => n.type === 'button' && n.props.className === 'dmh-provider')[2].props.onClick()
+  await new Promise(r => setTimeout(r, 0))
+  const unavailableMode = render2()
+  assert.equal(byClass2(unavailableMode, 'dmh-quota-col').length, 1,
+    'An unavailable usage source must keep the sidebar in 详情 mode')
+  assert.equal(byClass2(unavailableMode, 'dmh-usage-detail-row').length, 0)
+  assert.equal(
+    text2(byClass2(unavailableMode, 'dmh-usage-detail-note')[0].children[0]),
+    '用量读取失败，请稍后重试。',
+    'The unavailable terminal state must say so explicitly',
+  )
+  assert.equal(byClass2(unavailableMode, 'dmh-quota-seg-btn').length, 2, 'The 配额/详情 switch must stay visible')
+  assert.ok(find2(unavailableMode, n => n.type === 'button' && n.props['data-action'] === 'usage-retry')[0],
+    'The unavailable terminal state must offer its own usage retry')
+  assert.equal(refreshBtn(unavailableMode).props.disabled, true,
+    'This provider has no quota source, so the shared refresh stays disabled here too')
+  assert.ok(usageCalls.includes('dead-provider'))
+
+  // --- 16.5 切换供应商并成功返回空用量：不得残留上一供应商的行（R3）---
+  find2(unavailableMode, n => n.type === 'button' && n.props.className === 'dmh-provider')[1].props.onClick()
+  await new Promise(r => setTimeout(r, 0))
+  const backToEmpty = render2()
+  assert.equal(byClass2(backToEmpty, 'dmh-quota-col').length, 1)
+  assert.equal(byClass2(backToEmpty, 'dmh-usage-detail-row').length, 0)
+  assert.equal(
+    text2(byClass2(backToEmpty, 'dmh-usage-detail-note')[0].children[0]),
+    '该时段暂无逐模型用量',
+    'Switching to a provider that returns empty usage must show its own empty state',
+  )
+
+  // --- 16.6 可见侧栏不得由当前模式决定：详情 → 配额 双向切换（R1-followup）---
+  // This provider has no quota and empty usage, so in 配额 mode there is nothing
+  // but the unavailable state. Its entry already appeared, so switching back must
+  // keep the whole sidebar — title, both buttons and the chart above.
+  const assertShellIntact = (tree, label) => {
+    assert.equal(byClass2(tree, 'dmh-quota-col').length, 1, `${label}: sidebar must stay mounted`)
+    assert.equal(byClass2(tree, 'dmh-quota-title').length, 1, `${label}: title must stay`)
+    assert.equal(byClass2(tree, 'dmh-quota-seg-btn').length, 2, `${label}: both mode buttons must stay`)
+    assert.equal(byClass2(tree, 'dmh-usage-bar').length, 7, `${label}: the chart above must stay`)
+    assert.equal(byClass2(tree, 'dmh-quota-head').length, 1, `${label}: exactly one title row`)
+  }
+  assertShellIntact(backToEmpty, '详情 (empty usage)')
+
+  find2(backToEmpty, n => n.type === 'button' && n.props['data-value'] === 'quota')[0].props.onClick()
+  const emptyQuotaAfterDetail = render2()
+  assertShellIntact(emptyQuotaAfterDetail, '配额 after 详情')
+  assert.equal(
+    text2(byClass2(emptyQuotaAfterDetail, 'dmh-quota-note')[0]),
+    '不可用',
+    'Quota mode must show the quota-unavailable state inside the shell',
+  )
+
+  // And back to 详情 again: still intact, with its own empty state.
+  find2(emptyQuotaAfterDetail, n => n.type === 'button' && n.props['data-value'] === 'detail')[0].props.onClick()
+  const emptyDetailAgain = render2()
+  assertShellIntact(emptyDetailAgain, '详情 again')
+  assert.equal(
+    text2(byClass2(emptyDetailAgain, 'dmh-usage-detail-note')[0].children[0]),
+    '该时段暂无逐模型用量',
+  )
+
+  // The unavailable terminal state must survive the same round trip.
+  find2(emptyDetailAgain, n => n.type === 'button' && n.props.className === 'dmh-provider')[2].props.onClick()
+  await new Promise(r => setTimeout(r, 0))
+  const deadDetail = render2()
+  assertShellIntact(deadDetail, '详情 (unavailable)')
+  find2(deadDetail, n => n.type === 'button' && n.props['data-value'] === 'quota')[0].props.onClick()
+  const deadQuota = render2()
+  assertShellIntact(deadQuota, '配额 after unavailable 详情')
+  assert.equal(text2(byClass2(deadQuota, 'dmh-quota-note')[0]), '不可用')
+
+  // A provider whose entry never appeared must not gain one from the latch.
+  const neverEntry = render2()
+  const neverBtn = find2(neverEntry, n => n.type === 'button' && n.props.className === 'dmh-provider')[1]
+  assert.ok(neverBtn, 'The provider rail must still render')
+
+  // --- 16.7 切换回有用量的供应商：行必须恢复 ---
+  find2(deadQuota, n => n.type === 'button' && n.props.className === 'dmh-provider')[0].props.onClick()
+  await new Promise(r => setTimeout(r, 0))
+  find2(render2(), n => n.type === 'button' && n.props['data-value'] === 'detail')[0].props.onClick()
+  const backToUsed = render2()
+  assert.deepEqual(
+    byClass2(backToUsed, 'dmh-usage-detail-name').map(n => text2(n)),
+    ['DeepSeek Flash'],
+    'Switching back must restore that provider\'s own rows',
+  )
+  assertShellIntact(backToUsed, '详情 (usage rows)')
+}
+
 console.log('client.test.mjs: all assertions passed')

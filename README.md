@@ -10,7 +10,7 @@
 
 <p>
   <a href="#-安装"><img src="https://img.shields.io/badge/DSH-Desktop%20%2F%20Web-2563eb?style=flat-square" alt="DSH Desktop / Web"></a>
-  <a href="https://github.com/gqjason/dsh-model-hub/releases"><img src="https://img.shields.io/badge/version-v1.1.0-64748b?style=flat-square" alt="version v1.1.0"></a>
+  <a href="https://github.com/gqjason/dsh-model-hub/releases/tag/v1.2.0"><img src="https://img.shields.io/badge/version-v1.2.0-64748b?style=flat-square" alt="version v1.2.0"></a>
   <a href="https://github.com/gqjason/dsh-model-hub/stargazers"><img src="https://img.shields.io/github/stars/gqjason/dsh-model-hub?style=flat-square&logo=github&color=f59e0b" alt="GitHub stars"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-22c55e?style=flat-square" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/node-%3E%3D22-339933?style=flat-square" alt="Node >= 22">
@@ -32,16 +32,24 @@
 
 ---
 
+## v1.2.0 新界面
+
 <p align="center">
-  <a href="docs/preview.png"><img src="docs/preview.png" alt="模型星枢 · Model Hub 实机效果图（供应商与模型选择、流光粒子滑条、7天用量柱状图与悬停明细、配额余额）" width="820"></a>
+  <a href="docs/preview-details.png"><img src="docs/preview-details.png" alt="新版实机：Gemini 彩色标志、7 天 Token 图与逐模型 Token 和费用详情" width="820"></a>
   <br>
-  <sub>三栏聚合模型选择器：左侧供应商通道、中间模型搜索与五档粒子流光推理滑条、右侧 7 天堆叠 Token 柱状图与悬停明细及实时配额。</sub>
+  <sub>详情视图：按总 Token 量降序列出当前供应商的模型，同时显示费用（英文 / USD）。</sub>
 </p>
 
 <p align="center">
-  <a href="docs/preview-cost.png"><img src="docs/preview-cost.png" alt="模型星枢 30 天费用统计与多币种余额实机效果图" width="820"></a>
+  <a href="docs/preview.png"><img src="docs/preview.png" alt="新版实机：同一供应商内的 Claude、MiniMax 和 Qwen 品牌图标与配额余额" width="820"></a>
   <br>
-  <sub>30 天费用柱状图切换视图、DeepSeek 官方余额与赠金显示及独立彩色推理档位胶囊。</sub>
+  <sub>配额视图：同一接入供应商下显示不同生产商的标志，右下方可刷新余额或切换到详情。</sub>
+</p>
+
+<p align="center">
+  <a href="docs/preview-cost.png"><img src="docs/preview-cost.png" alt="新版实机：GPT 模型标志、7 天费用图和剩余订阅配额" width="820"></a>
+  <br>
+  <sub>费用视图：7 天费用按输入未命中、缓存命中与输出分组，图表下方显示剩余订阅配额（中文 / CNY）。</sub>
 </p>
 
 ---
@@ -55,12 +63,19 @@
 | **顶栏快捷控制与价格编辑器** | 顶栏内置 **CNY / USD 实时汇率切换**、**ZH / EN 双语切换**、**价格编辑弹窗**（可按「供应商 + 模型」覆盖输入/命中/输出与峰谷价，并同步写入 `dsh.ui-usage-billing.prices`）及强制刷新按钮。 |
 | **五档粒子流光推理滑条** | 在 `Low / Medium / High / Max / Ultra` 五档轨道上融入流动星点粒子特效；拖动经过任意档位时滑块与轨道同步过渡变色，松手精准吸附到当前模型支持的最近档位；额外档位（如 `Off`、`XHigh`）独立展示。 |
 | **用量与费用趋势柱状图** | 右上角提供 **今天 / 7天 / 30天** 与 **Token / 费用** 两组平滑左右切换控件；配有左侧 Y 轴刻度、水平参考线与底部时间轴，按 **输入（未命中）/ 输入（缓存命中）/ 输出** 分层堆叠，支持按实时汇率换算币种并悬停显示明细卡片。 |
+| **模型生产商标志** | 在模型名左侧展示生产商 Logo，同一接入供应商下的 Grok、Gemini、Claude 等仍分别显示对应品牌；无法识别时使用通用标志。 |
+| **逐模型用量详情** | 点击右下方「配额 / 详情」查看 `模型名称　Token 量 / 费用`。跟随图表的「今天 / 7天 / 30天」，按当前供应商内的总 Token 量从高到低排序。 |
 | **多平台配额与重置时间** | 右下方同屏显示 `5 小时额度`、`每周额度`、`每月额度` 进度条、标签旁下次刷新时间、积分与多币种余额；支持后台预热、并发请求与多级缓存，切换供应商秒级呈现。 |
 | **深浅主题适配 & 零依赖恢复** | 全面使用 DSH 语义主题变量（`--dsw-alias-*`），自动适配深色与浅色外观；纯 ESM 单包挂载、零第三方运行时依赖，停用插件后无损恢复原生选择器。 |
 
 ---
 
 ## 📝 更新日志
+
+### v1.2.0
+- **配额 / 详情**：右侧下半区提供「刷新余额」与视图切换。详情按当前供应商和图表选中的时间范围，逐模型展示 Token 量与费用，并按 Token 用量降序排列。
+- **生产商 Logo**：模型名称前展示真实品牌标志，覆盖 41 家（32 个原彩、9 个单色），包含 Grok 专用标志；未知品牌使用通用图标。图标在本地包内，不发起外部请求。[素材来源与许可](docs/model-vendor-logos.md)
+- **切换与空态**：切换配额与详情不重建标题栏或上方图表，无配额及无用量时，已经打开的侧栏仍可来回切换。
 
 ### v1.1.0
 - **供应商优先实时定价（`host/pricing.js`）**：新增 `dsh-model-hub/pricing` 宿主 RPC，自动抓取实时汇率（USD/CNY）与公开模型报价；优先匹配当前供应商报价，未提供时再回退模型官方参考价与内置备用价格。

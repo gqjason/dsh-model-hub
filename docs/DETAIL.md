@@ -1,4 +1,4 @@
-![Stellar Model Hub live UI preview: provider rail, model search, particle effort slider, stacked usage chart with hover tooltip, and quota panel](preview.png)
+![Stellar Model Hub live UI: Gemini brand marks, a seven-day token chart, and per-model token totals and costs](preview-details.png)
 
 **Stellar Model Hub** replaces the composer model dropdown with a unified popover combining provider browsing, instant model search, a 5-stop particle-glow reasoning effort slider, a live usage & cost chart, and multi-provider quota tracking.
 
@@ -13,9 +13,7 @@
   - Interactive hover card showing exact period totals, 3-part breakdown, and complementary cost/token readout.
 - **Live Quota, Reset Time & Theme Parity (Bottom Right)**: Displays 5h / weekly / monthly quota bars, next reset timestamps inline with quota labels, credits, and normal/bonus balances with background prefetching and caching, fully aligned with DSH light and dark theme tokens.
 
-### 30-Day Cost & Balance View
-
-![Stellar Model Hub 30-day cost chart and balance view](preview-cost.png)
+- **Per-Model Details & Brand Logos**: Switch the lower-right panel from Quota to Details to see token totals and costs for the selected provider and time range, sorted by token usage. The picker displays logos for 41 model makers.
 
 ### Pre-Integrated Quota & Pricing Sources
 
